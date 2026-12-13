@@ -7,6 +7,11 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.modules.identity.models import Role, User
+from app.modules.identity.services.ai_credential_service import (
+    AICredentialNotFoundError,
+    AICredentialService,
+)
+from app.shared.rls import bind_current_user
 
 CHAVE = "chave-ficticia-ABCD1234"
 URL = "/api/v1/ai-credential"
@@ -201,12 +206,9 @@ def test_deveria_entregar_o_provedor_pronto_a_outro_modulo_sem_expor_a_chave(
     client: TestClient, criar_usuario: Callable[..., User], sessao_http: Session, settings: object
 ) -> None:
     # Arrange
-    from app.modules.identity.services.ai_credential_service import AICredentialService
 
     dono = criar_usuario()
     service = AICredentialService(sessao_http, dono.id, settings.encryption_key, allow_fake=True)  # type: ignore[attr-defined]
-    from app.shared.rls import bind_current_user
-
     bind_current_user(sessao_http, dono.id)
     service.save("fake", "m", CHAVE, None)
 
@@ -222,12 +224,6 @@ def test_deveria_levantar_erro_claro_quando_o_profissional_nao_tem_credencial(
     criar_usuario: Callable[..., User], sessao_http: Session, settings: object
 ) -> None:
     # Arrange
-    from app.modules.identity.services.ai_credential_service import (
-        AICredentialNotFoundError,
-        AICredentialService,
-    )
-    from app.shared.rls import bind_current_user
-
     dono = criar_usuario()
     bind_current_user(sessao_http, dono.id)
     service = AICredentialService(sessao_http, dono.id, settings.encryption_key)  # type: ignore[attr-defined]
@@ -286,3 +282,22 @@ def test_deveria_aceitar_openai_sem_endereco_base_usando_o_padrao_do_provedor(
 
     # Assert
     assert resposta.status_code == 200 and resposta.json()["base_url"] is None
+
+
+def test_deveria_informar_se_o_profissional_tem_credencial_sem_ver_a_de_outro(
+    criar_usuario: Callable[..., User], sessao_http: Session, settings: object
+) -> None:
+    # Arrange
+    chave: str = settings.encryption_key  # type: ignore[attr-defined]
+    a, b = criar_usuario(), criar_usuario()
+    bind_current_user(sessao_http, a.id)
+    AICredentialService(sessao_http, a.id, chave, allow_fake=True).save("fake", "m", CHAVE, None)
+
+    # Act
+    bind_current_user(sessao_http, b.id)
+    de_b = AICredentialService(sessao_http, b.id, chave).exists()
+    bind_current_user(sessao_http, a.id)
+    de_a = AICredentialService(sessao_http, a.id, chave).exists()
+
+    # Assert
+    assert (de_a, de_b) == (True, False)

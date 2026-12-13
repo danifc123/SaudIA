@@ -13,10 +13,13 @@ dependencies = [
     "cryptography>=43,<50",
     "fastapi>=0.115,<1",
     "httpx>=0.28,<1",
-    "pydantic-settings>=2.6,<3",
+    "pillow>=11,<13",
     "psycopg[binary]>=3.2,<4",
+    "pydantic-settings>=2.6,<3",
     "pyjwt>=2.9,<3",
     "pyotp>=2.9,<3",
+    "pypdfium2>=4.30,<6",
+    "python-multipart>=0.0.20,<1",
     "sqlalchemy>=2.0,<3",
     "uvicorn[standard]>=0.32,<1",
 ]
@@ -51,3 +54,7 @@ python_version = "3.13"
 strict = true
 explicit_package_bases = true
 files = ["app", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["pypdfium2", "pypdfium2.*"]
+ignore_missing_imports = true  # a biblioteca não publica tipos

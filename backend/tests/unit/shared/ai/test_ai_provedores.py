@@ -248,3 +248,23 @@ def test_deveria_recusar_o_provedor_falso_quando_nao_habilitado() -> None:
     # Act e Assert
     with pytest.raises(AIUnsupportedProviderError):
         create_provider("fake", model="m", api_key="x", allow_fake=False)
+
+
+@pytest.mark.parametrize("nome", PROVEDORES)
+def test_deveria_enviar_a_imagem_png_anexada_em_base64_ao_provedor(nome: str) -> None:
+    # Arrange
+    corpos: list[str] = []
+    png = b"\x89PNG\r\n\x1a\n imagem ficticia"
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        corpos.append(r.content.decode())
+        return httpx.Response(200, json=RESPOSTAS[nome])
+
+    pedido = _pedido(attachments=(AIAttachment(png, "image/png"),))
+
+    # Act
+    _provedor(nome, handler).generate(pedido)
+
+    # Assert
+    assert base64.b64encode(png).decode() in corpos[0]
+    assert "image" in corpos[0].lower() or "inlineData" in corpos[0]

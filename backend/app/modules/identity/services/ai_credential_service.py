@@ -10,6 +10,7 @@ from urllib.parse import urlparse
 import httpx
 from sqlalchemy.orm import Session
 
+from app.config import Settings
 from app.modules.identity.models import AICredential
 from app.modules.identity.repositories.ai_credential_repository import AICredentialRepository
 from app.shared.ai.base import AIMessage, AIProvider, AIRequest
@@ -81,6 +82,15 @@ class AICredentialService:
         self._http_client = http_client
         self._credentials = AICredentialRepository(session)
 
+    @classmethod
+    def from_settings(
+        cls, session: Session, owner_id: uuid.UUID, settings: Settings
+    ) -> "AICredentialService":
+        """Monta o service do dono com a chave e a política de provedor falso do ambiente."""
+        return cls(
+            session, owner_id, settings.encryption_key, allow_fake=not settings.is_production
+        )
+
     # region Cadastro
 
     def get(self) -> AICredential:
@@ -89,6 +99,10 @@ class AICredentialService:
         if credential is None:
             raise AICredentialNotFoundError
         return credential
+
+    def exists(self) -> bool:
+        """Indica se o dono já cadastrou a credencial. Retorna True ou False."""
+        return self._credentials.get(self._owner_id) is not None
 
     def save(self, provider: str, model: str, api_key: str, base_url: str | None) -> AICredential:
         """Cadastra ou substitui a credencial. Retorna o registro (InvalidAICredentialError)."""
