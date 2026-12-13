@@ -145,3 +145,58 @@ def test_deveria_reverter_a_migracao_0003_sem_deixar_papel_nem_tabela(
     assert papel is None
     assert "patients" not in set(inspect(engine).get_table_names())
     command.upgrade(config, "head")
+
+
+def test_deveria_criar_credencial_de_ia_e_fila_com_rls_forcada_e_funcao_de_reserva_na_migracao_0004(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    with engine.connect() as conexao:
+        rls = conexao.execute(
+            text(
+                "SELECT relname, relrowsecurity, relforcerowsecurity FROM pg_class"
+                " WHERE relname IN ('ai_credentials', 'jobs') ORDER BY relname"
+            )
+        ).all()
+        pode_chamar: bool = conexao.execute(
+            text(
+                "SELECT has_function_privilege('saudia_app',"
+                " 'claim_next_job(timestamptz, integer)', 'EXECUTE')"
+            )
+        ).scalar_one()
+        publico_pode: bool = conexao.execute(
+            text(
+                "SELECT has_function_privilege('public',"
+                " 'claim_next_job(timestamptz, integer)', 'EXECUTE')"
+            )
+        ).scalar_one()
+
+    # Assert
+    assert [tuple(linha) for linha in rls] == [
+        ("ai_credentials", True, True),
+        ("jobs", True, True),
+    ]
+    assert pode_chamar is True and publico_pode is False
+
+
+def test_deveria_reverter_a_migracao_0004_sem_deixar_tabelas_nem_funcao(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    config = _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    command.downgrade(config, "0003")
+
+    # Assert
+    tabelas = set(inspect(engine).get_table_names())
+    with engine.connect() as conexao:
+        funcao = conexao.execute(
+            text("SELECT 1 FROM pg_proc WHERE proname = 'claim_next_job'")
+        ).first()
+    assert {"ai_credentials", "jobs"}.isdisjoint(tabelas)
+    assert funcao is None
+    command.upgrade(config, "head")

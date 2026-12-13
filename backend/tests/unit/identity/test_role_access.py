@@ -188,3 +188,41 @@ def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_pacientes() -> No
     # Assert
     assert any(r.path.startswith("/api/v1/patients") for r in _rotas(app))
     assert sem_contexto == []
+
+
+def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_da_credencial_de_ia() -> None:
+    # Arrange
+    from app.modules.identity.routers.ai_credentials import get_ai_credential_service
+
+    app = create_app()
+
+    # Act
+    sem_contexto = [
+        rota.path
+        for rota in _rotas(app)
+        if rota.path.startswith("/api/v1/ai-credential")
+        and get_ai_credential_service not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert any(r.path.startswith("/api/v1/ai-credential") for r in _rotas(app))
+    assert sem_contexto == []
+
+
+def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_tarefas() -> None:
+    # Arrange
+    from app.shared.jobs.router import get_job_service
+
+    app = create_app()
+
+    # Act
+    sem_contexto = [
+        rota.path
+        for rota in _rotas(app)
+        if rota.path.startswith("/api/v1/jobs")
+        and get_job_service not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert any(r.path.startswith("/api/v1/jobs") for r in _rotas(app))
+    assert sem_contexto == []

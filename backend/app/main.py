@@ -9,9 +9,11 @@ from sqlalchemy.exc import OperationalError
 
 from app.access_log import register_access_log
 from app.dependencies import get_settings
+from app.modules.identity.routers.ai_credentials import router as ai_credentials_router
 from app.modules.identity.routers.auth import router as auth_router
 from app.modules.identity.routers.users import router as users_router
 from app.modules.patients.routers.patients import router as patients_router
+from app.shared.jobs.router import router as jobs_router
 from app.shared.security_log import configure_security_logger
 
 
@@ -27,9 +29,11 @@ def create_app() -> FastAPI:
     app = FastAPI(title="SaudIA", lifespan=lifespan)
     register_access_log(app)
     configure_security_logger()
+    app.include_router(ai_credentials_router)
     app.include_router(auth_router)
     app.include_router(users_router)
     app.include_router(patients_router)
+    app.include_router(jobs_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

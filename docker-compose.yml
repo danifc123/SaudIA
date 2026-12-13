@@ -21,5 +21,13 @@ services:
       db:
         condition: service_healthy
 
+  worker:
+    build: ./backend
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   saudia_pgdata:
