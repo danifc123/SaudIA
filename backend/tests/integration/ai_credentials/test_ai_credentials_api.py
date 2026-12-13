@@ -258,3 +258,31 @@ def test_deveria_registrar_nenhum_log_com_a_chave_ao_cadastrar_usar_falhar_e_rem
         r.getMessage() for r in caplog.records if r.name not in ("httpx", "httpcore", "asyncio")
     )
     assert logs and CHAVE not in logs and "1234" not in logs
+
+
+@pytest.mark.parametrize("base_url", [None, "", "   "])
+def test_deveria_exigir_endereco_base_no_provedor_compativel_com_openai(
+    client: TestClient, profissional: dict[str, str], sessao_http: Session, base_url: str | None
+) -> None:
+    # Arrange
+    corpo = {**CORPO, "base_url": base_url}
+
+    # Act
+    resposta = client.put(URL, json=corpo, headers=profissional)
+
+    # Assert
+    total: int = sessao_http.execute(text("SELECT count(*) FROM ai_credentials")).scalar_one()
+    assert resposta.status_code == 422 and total == 0
+
+
+def test_deveria_aceitar_openai_sem_endereco_base_usando_o_padrao_do_provedor(
+    client: TestClient, profissional: dict[str, str]
+) -> None:
+    # Arrange
+    corpo = {"provider": "openai", "model": "modelo-ficticio", "api_key": CHAVE}
+
+    # Act
+    resposta = client.put(URL, json=corpo, headers=profissional)
+
+    # Assert
+    assert resposta.status_code == 200 and resposta.json()["base_url"] is None

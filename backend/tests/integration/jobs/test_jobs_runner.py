@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from app.shared.jobs.errors import PermanentJobError, RetryableJobError
 from app.shared.jobs.models import Job
 from app.shared.jobs.registry import JobRegistry
+from app.shared.jobs.repository import JobRepository
 from app.shared.jobs.runner import JobRunner
 from app.shared.jobs.service import JobService
 from app.shared.rls import bind_current_user
@@ -235,8 +236,6 @@ def test_deveria_devolver_a_tarefa_a_fila_quando_o_prazo_da_reserva_expira(
     dono = criar_dono()
     job_id = _enfileirar(fabrica, relogio, dono)
     with fabrica() as sessao:  # um worker reserva e some, sem concluir
-        from app.shared.jobs.repository import JobRepository
-
         JobRepository(sessao).claim_next(relogio(), 300)
         sessao.commit()
     antes = executor.run_once()
@@ -308,3 +307,55 @@ def test_deveria_nao_registrar_em_log_o_payload_nem_o_resultado_da_tarefa(
     logs = " ".join(r.getMessage() for r in caplog.records if r.name == "saudia.jobs")
     assert "status=succeeded" in logs and "status=failed" in logs
     assert TEXTO_RECONHECIVEL not in logs
+
+
+def test_deveria_executar_a_tarefa_em_um_runner_novo_quando_o_processo_reinicia(
+    fabrica: sessionmaker[Session],
+    registro: JobRegistry,
+    relogio: RelogioFalso,
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    registro.register("exemplo", lambda sessao, job: {"ok": True})
+    dono = criar_dono()
+    job_id = _enfileirar(fabrica, relogio, dono)
+    antes = _estado(fabrica, dono, job_id).status
+    runner_novo = JobRunner(fabrica, registro, clock=relogio)  # simula o reinício do worker
+
+    # Act
+    runner_novo.run_once()
+
+    # Assert
+    assert antes == "pending"
+    assert _estado(fabrica, dono, job_id).status == "succeeded"
+
+
+def test_deveria_falhar_por_tentativas_esgotadas_quando_a_reserva_vence_alem_do_limite(
+    fabrica: sessionmaker[Session],
+    registro: JobRegistry,
+    executor: JobRunner,
+    relogio: RelogioFalso,
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    chamadas = {"n": 0}
+
+    def nunca_deveria_rodar(sessao: Session, job: Job) -> None:
+        chamadas["n"] += 1
+
+    registro.register("exemplo", nunca_deveria_rodar)
+    dono = criar_dono()
+    job_id = _enfileirar(fabrica, relogio, dono, max_attempts=1)
+    for _ in range(2):  # dois workers reservam e somem; a segunda reserva passa do limite
+        with fabrica() as sessao:
+            JobRepository(sessao).claim_next(relogio(), 300)
+            sessao.commit()
+        relogio.avancar(seconds=301)
+
+    # Act
+    executor.run_once()
+
+    # Assert
+    job = _estado(fabrica, dono, job_id)
+    assert (job.status, job.error_code) == ("failed", "attempts_exhausted")
+    assert chamadas["n"] == 0

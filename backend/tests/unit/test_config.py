@@ -104,3 +104,38 @@ def test_deveria_aceitar_segredos_fortes_quando_ambiente_for_producao(
 
     # Assert
     assert settings.is_production is True
+
+
+def test_deveria_usar_os_padroes_da_fila_quando_as_variaveis_nao_forem_definidas(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange: ambiente válido, sem variáveis da fila
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert (settings.job_poll_seconds, settings.job_lock_seconds, settings.job_backoff_seconds) == (
+        2.0,
+        300,
+        30,
+    )
+
+
+def test_deveria_ler_da_configuracao_os_parametros_da_fila(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.setenv("JOB_POLL_SECONDS", "0.5")
+    ambiente_valido.setenv("JOB_LOCK_SECONDS", "60")
+    ambiente_valido.setenv("JOB_BACKOFF_SECONDS", "5")
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert (settings.job_poll_seconds, settings.job_lock_seconds, settings.job_backoff_seconds) == (
+        0.5,
+        60,
+        5,
+    )

@@ -94,6 +94,8 @@ class AICredentialService:
         """Cadastra ou substitui a credencial. Retorna o registro (InvalidAICredentialError)."""
         if provider not in self._supported_providers():
             raise InvalidAICredentialError("Provedor não suportado")
+        if provider == "openai_compatible" and not (base_url or "").strip():
+            raise InvalidAICredentialError("O endereço base é obrigatório neste provedor")
         model, api_key = model.strip(), api_key.strip()
         if not model or not api_key:
             raise InvalidAICredentialError("Modelo e chave são obrigatórios")

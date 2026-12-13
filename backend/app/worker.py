@@ -7,17 +7,22 @@ from types import FrameType
 
 import app.modules.identity.models  # noqa: F401  # registra users para a FK de jobs
 from app.database import get_session_factory
+from app.dependencies import get_settings
 from app.shared.jobs.handlers import build_registry
 from app.shared.jobs.runner import JobRunner
 
 logger = logging.getLogger("saudia.jobs")
 
-POLL_SECONDS = 2.0
 
-
-def run(stop: threading.Event, poll_seconds: float = POLL_SECONDS) -> None:
+def run(stop: threading.Event) -> None:
     """Processa tarefas até `stop` ser acionado; dorme só quando a fila está vazia."""
-    runner = JobRunner(get_session_factory(), build_registry())
+    settings = get_settings()
+    runner = JobRunner(
+        get_session_factory(),
+        build_registry(),
+        lock_seconds=settings.job_lock_seconds,
+        backoff_seconds=settings.job_backoff_seconds,
+    )
     logger.info("worker started")
     while not stop.is_set():
         try:
@@ -26,7 +31,7 @@ def run(stop: threading.Event, poll_seconds: float = POLL_SECONDS) -> None:
             logger.error("worker error_type=%s", type(erro).__name__)
             worked = False
         if not worked:
-            stop.wait(poll_seconds)
+            stop.wait(settings.job_poll_seconds)
     logger.info("worker stopped")
 
 

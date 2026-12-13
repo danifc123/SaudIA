@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     challenge_token_minutes: int = 5
     max_failed_attempts: int = 5
     lockout_minutes: int = 15
+    job_poll_seconds: float = 2.0
+    job_lock_seconds: int = 300
+    job_backoff_seconds: int = 30
 
     @property
     def is_production(self) -> bool:
