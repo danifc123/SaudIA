@@ -169,3 +169,22 @@ def test_deveria_expor_apenas_os_dois_papeis_do_sistema(role: Role) -> None:
     # Assert
     assert papeis == {"admin", "profissional"}
     assert role.value in papeis
+
+
+def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_pacientes() -> None:
+    # Arrange
+    from app.modules.patients.routers.patients import get_patient_service
+
+    app = create_app()
+
+    # Act
+    sem_contexto = [
+        rota.path
+        for rota in _rotas(app)
+        if rota.path.startswith("/api/v1/patients")
+        and get_patient_service not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert any(r.path.startswith("/api/v1/patients") for r in _rotas(app))
+    assert sem_contexto == []
