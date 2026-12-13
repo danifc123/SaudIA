@@ -14,6 +14,7 @@ if config.config_file_name is not None:
 
 import app.modules.identity.models  # noqa: E402,F401  # registra os modelos em Base.metadata
 import app.modules.patients.models  # noqa: E402,F401
+import app.modules.templates.models  # noqa: E402,F401
 import app.shared.jobs.models  # noqa: E402,F401
 
 target_metadata = Base.metadata

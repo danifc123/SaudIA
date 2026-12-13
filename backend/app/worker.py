@@ -6,12 +6,24 @@ import threading
 from types import FrameType
 
 import app.modules.identity.models  # noqa: F401  # registra users para a FK de jobs
+from app.config import Settings
 from app.database import get_session_factory
 from app.dependencies import get_settings
+from app.modules.templates.services.import_job import register as register_template_import
 from app.shared.jobs.handlers import build_registry
+from app.shared.jobs.registry import JobRegistry
 from app.shared.jobs.runner import JobRunner
 
 logger = logging.getLogger("saudia.jobs")
+
+
+def build_worker_registry(settings: Settings) -> JobRegistry:
+    """Monta o registro de executores: os embutidos e os dos módulos. Retorna o JobRegistry."""
+    registry = build_registry()
+    register_template_import(
+        registry, settings.encryption_key, allow_fake=not settings.is_production
+    )
+    return registry
 
 
 def run(stop: threading.Event) -> None:
@@ -19,7 +31,7 @@ def run(stop: threading.Event) -> None:
     settings = get_settings()
     runner = JobRunner(
         get_session_factory(),
-        build_registry(),
+        build_worker_registry(settings),
         lock_seconds=settings.job_lock_seconds,
         backoff_seconds=settings.job_backoff_seconds,
     )
