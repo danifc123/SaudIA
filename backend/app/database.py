@@ -3,9 +3,13 @@
 from functools import lru_cache
 
 from sqlalchemy import Engine, create_engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import load_settings
+
+
+class Base(DeclarativeBase):
+    """Base declarativa de todos os modelos; seus metadados alimentam o Alembic."""
 
 
 @lru_cache
