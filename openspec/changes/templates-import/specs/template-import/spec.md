@@ -64,7 +64,7 @@ O sistema SHALL extrair a estrutura do modelo por um executor na fila: converter
 #### Scenario: Extração bem-sucedida
 - **GIVEN** um modelo "importando" e um provedor que devolve uma estrutura válida
 - **WHEN** o worker processa a tarefa
-- **THEN** o modelo guarda a estrutura e passa a "em revisão", com todos os campos extraídos marcados para revisão
+- **THEN** o modelo guarda a estrutura e passa a "em revisão", e só deixa de precisar de revisão quando o profissional o confirma
 
 #### Scenario: Resposta inválida da IA
 - **GIVEN** um provedor que devolve uma estrutura fora do formato
