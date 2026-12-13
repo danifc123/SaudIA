@@ -1,0 +1,32 @@
+schema: spec-driven
+
+context: |
+  Language: pt-BR
+  All artifacts must be written in pt-BR.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Project: SaudIA, a SaaS that generates reports (laudos) for health professionals.
+  Source of truth for project rules: AGENTS.md (read it before proposing or applying a change).
+  Stack: React + TypeScript (frontend); Python + FastAPI, SQLAlchemy, Alembic (backend); PostgreSQL; Docker.
+  Architecture: modular monolith. Modules: compliance, identity, integrations, organizations, patients, reports, templates.
+  Each module has models/, schemas/, routers/, services/, repositories/. Services never query directly; modules talk only through public services.
+  AI access only through shared/ai (swappable provider, Claude first). Heavy tasks run in the background queue (PostgreSQL table + worker).
+  Privacy (LGPD, non-negotiable): isolation between professionals via PostgreSQL RLS plus application filter; admin never sees clinical data;
+  pseudonymize before sending to AI; never log report content, patient data or prompts; only fictitious data in tests; human review is mandatory before issuing a report.
+  Testing: TDD (failing test first), AAA pattern, explicit test names; pytest + real PostgreSQL for integration, Vitest, Playwright for E2E.
+  Git: Conventional Commits in English, work on dev, never commit directly to main.
+
+rules:
+  proposal:
+    - State what is out of scope.
+    - Name the modules affected and any LGPD/privacy impact.
+  specs:
+    - Use Given/When/Then format for scenarios.
+    - Cover patient-data isolation between professionals whenever clinical data is involved.
+  design:
+    - Respect module boundaries from AGENTS.md; do not access another module's tables or repositories.
+  tasks:
+    - Order tasks test-first (failing test, minimal implementation, refactor).
+    - Keep each task small enough to finish in one sitting.
+
+skillsScope: project
