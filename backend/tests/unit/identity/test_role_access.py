@@ -1,0 +1,171 @@
+import uuid
+from collections.abc import Callable
+from typing import Annotated, Any
+
+import pytest
+from fastapi import Depends, FastAPI
+from fastapi.routing import APIRoute
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+from app.main import create_app
+from app.modules.identity.models import Role, User
+from app.modules.identity.services.authorization import (
+    get_current_user,
+    get_session_service,
+    require_roles,
+)
+
+ROTAS_PUBLICAS = ("/health", "/api/v1/auth/")
+
+
+def _usuario(role: Role) -> User:
+    return User(id=uuid.uuid4(), email="x@exemplo.test", name="Fictício", role=role.value)
+
+
+def _app_com_rotas_de_teste() -> FastAPI:
+    app = create_app()
+    app.dependency_overrides[get_session_service] = lambda: None  # sem banco nos testes unitários
+
+    @app.get("/rota-protegida-de-teste")
+    def protegida(usuario: Annotated[User, Depends(get_current_user)]) -> dict[str, str]:
+        return {"role": usuario.role}
+
+    @app.get("/rota-de-admin-de-teste")
+    def so_admin(
+        usuario: Annotated[User, Depends(require_roles(Role.ADMIN))],
+    ) -> dict[str, str]:
+        return {"role": usuario.role}
+
+    @app.get("/rota-clinica-de-teste")
+    def clinica(
+        usuario: Annotated[User, Depends(require_roles(Role.PROFISSIONAL))],
+    ) -> dict[str, str]:
+        return {"role": usuario.role}
+
+    return app
+
+
+def _como(app: FastAPI, role: Role) -> TestClient:
+    app.dependency_overrides[get_current_user] = lambda: _usuario(role)
+    return TestClient(app)
+
+
+def _rotas(app: FastAPI) -> list[APIRoute]:
+    """Todas as rotas de API da aplicação, inclusive as de routers incluídos."""
+    rotas: list[APIRoute] = []
+    for rota in app.routes:
+        if isinstance(rota, APIRoute):
+            rotas.append(rota)
+        elif hasattr(rota, "original_router"):
+            rotas.extend(r for r in rota.original_router.routes if isinstance(r, APIRoute))
+    return rotas
+
+
+def _dependencias(dependant: Any) -> list[Callable[..., Any]]:
+    calls = [dependant.call]
+    for sub in dependant.dependencies:
+        calls.extend(_dependencias(sub))
+    return calls
+
+
+def test_deveria_retornar_401_em_rota_protegida_sem_token_e_manter_publicas_saude_e_login() -> None:
+    # Arrange
+    cliente = TestClient(_app_com_rotas_de_teste())
+
+    # Act
+    protegida = cliente.get("/rota-protegida-de-teste")
+    saude = cliente.get("/health")
+
+    # Assert
+    assert protegida.status_code == 401
+    assert saude.status_code == 200
+
+
+def test_deveria_proteger_toda_rota_de_negocio_registrada_na_aplicacao() -> None:
+    # Arrange
+    app = create_app()
+
+    # Act
+    assert any(r.path.startswith("/api/v1/auth/") for r in _rotas(app))
+    sem_protecao = [
+        rota.path
+        for rota in _rotas(app)
+        if not rota.path.startswith(ROTAS_PUBLICAS)
+        and get_current_user not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert sem_protecao == []
+
+
+def test_deveria_aceitar_admin_em_rota_de_admin() -> None:
+    # Arrange
+    cliente = _como(_app_com_rotas_de_teste(), Role.ADMIN)
+
+    # Act
+    resposta = cliente.get("/rota-de-admin-de-teste")
+
+    # Assert
+    assert resposta.status_code == 200
+
+
+def test_deveria_retornar_403_quando_profissional_chamar_rota_de_admin() -> None:
+    # Arrange
+    cliente = _como(_app_com_rotas_de_teste(), Role.PROFISSIONAL)
+
+    # Act
+    resposta = cliente.get("/rota-de-admin-de-teste")
+
+    # Assert
+    assert resposta.status_code == 403
+
+
+def test_deveria_retornar_403_quando_admin_chamar_rota_clinica() -> None:
+    # Arrange
+    cliente = _como(_app_com_rotas_de_teste(), Role.ADMIN)
+
+    # Act
+    resposta = cliente.get("/rota-clinica-de-teste")
+
+    # Assert
+    assert resposta.status_code == 403
+
+
+def test_deveria_aceitar_profissional_em_rota_clinica() -> None:
+    # Arrange
+    cliente = _como(_app_com_rotas_de_teste(), Role.PROFISSIONAL)
+
+    # Act
+    resposta = cliente.get("/rota-clinica-de-teste")
+
+    # Assert
+    assert resposta.status_code == 200
+
+
+def test_deveria_recusar_a_troca_do_proprio_papel() -> None:
+    # Arrange
+    app = create_app()
+    corpos: list[type[BaseModel]] = [
+        parametro.field_info.annotation  # type: ignore[misc]
+        for rota in _rotas(app)
+        if (rota.path.startswith("/api/v1/auth/") or "/me" in rota.path)
+        for parametro in rota.dependant.body_params
+    ]
+
+    # Act
+    com_papel = [corpo.__name__ for corpo in corpos if "role" in corpo.model_fields]
+
+    # Assert
+    assert corpos
+    assert com_papel == []
+
+
+@pytest.mark.parametrize("role", [Role.ADMIN, Role.PROFISSIONAL])
+def test_deveria_expor_apenas_os_dois_papeis_do_sistema(role: Role) -> None:
+    # Arrange / Act
+    papeis = {r.value for r in Role}
+
+    # Assert
+    assert papeis == {"admin", "profissional"}
+    assert role.value in papeis

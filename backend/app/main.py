@@ -1,16 +1,33 @@
 """Ponto de entrada da API do SaudIA."""
 
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
 from app.access_log import register_access_log
+from app.dependencies import get_settings
+from app.modules.identity.routers.auth import router as auth_router
+from app.modules.identity.routers.users import router as users_router
+from app.shared.security_log import configure_security_logger
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Valida as configurações na subida: em produção, segredo fraco impede o início."""
+    get_settings()
+    yield
 
 
 def create_app() -> FastAPI:
     """Cria a aplicação FastAPI com rotas e middlewares. Retorna a instância configurada."""
-    app = FastAPI(title="SaudIA")
+    app = FastAPI(title="SaudIA", lifespan=lifespan)
     register_access_log(app)
+    configure_security_logger()
+    app.include_router(auth_router)
+    app.include_router(users_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:
