@@ -1,11 +1,11 @@
 <div align="center">
 
-<img src="docs/assets/banner.svg" alt="SaudIA: laudos para profissionais da saúde, com IA e revisão humana" width="100%">
+<img src="docs/assets/gifs/hero.gif" alt="Animação conceitual do SaudIA: o PDF do modelo vai para a IA, que preenche só os campos variáveis; o profissional revisa e exporta em PDF ou Word." width="100%">
 
 <br>
 
-![Status](https://img.shields.io/badge/status-em%20planejamento-F59E0B?style=for-the-badge)
-![Fase](https://img.shields.io/badge/fase-0%20Funda%C3%A7%C3%A3o-0F766E?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-planejamento-F59E0B?style=for-the-badge)
+![Fase](https://img.shields.io/badge/fase%200-em%20verifica%C3%A7%C3%A3o-0F766E?style=for-the-badge)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria%20%C2%B7%20privado-0B2A3C?style=for-the-badge)
 ![LGPD](https://img.shields.io/badge/LGPD-privacy%20by%20design-2DD4BF?style=for-the-badge&labelColor=0B2A3C)
 
@@ -20,9 +20,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Honestidade de status:** o SaudIA está na **fase de planejamento**. As regras, a arquitetura e o roadmap já estão definidos (ver [`AGENTS.md`](AGENTS.md)), mas **ainda não existe código de aplicação**. Tudo que este README descreve como funcionalidade é **alvo de projeto**, não produto entregue. Diagramas e ilustrações são **conceito**, não capturas de tela.
-
-<div align="center"><img src="docs/assets/divider.svg" alt="" width="60%"></div>
+> **Honestidade de status.** O SaudIA está em **planejamento**. A **Fase 0** (a mudança `fundacao-do-projeto`: ambiente, esqueleto do backend e do frontend, CI) está **implementada e em verificação**, mas **não existe nenhuma funcionalidade de negócio**. Tudo que este README descreve como funcionalidade é **alvo de projeto**, não produto entregue. Os diagramas e animações são **ilustrações conceituais**, não capturas de tela. A API é privada.
 
 ## Sumário
 
@@ -35,8 +33,11 @@
 7. [Fluxo de desenvolvimento](#desenvolvimento)
 8. [Contribuição e decisões pendentes](#contribuicao)
 
+---
+
 <a id="o-que-e"></a>
-<img src="docs/assets/section-o-que-e.svg" alt="Seção: O que é o SaudIA" width="100%">
+
+## O que é
 
 **SaudIA** é um SaaS que gera **laudos** para profissionais da saúde: **médicos, psicólogos e terapeutas ocupacionais**.
 
@@ -54,41 +55,33 @@ A proposta:
 Primeira usuária prevista: uma terapeuta ocupacional (piloto). Depois, a clínica onde ela trabalha.
 
 <a id="como-funciona"></a>
-<img src="docs/assets/section-como-funciona.svg" alt="Seção: Como funciona" width="100%">
+
+## Como funciona
 
 <div align="center">
-<img src="docs/assets/flow.svg" alt="Fluxo animado em seis etapas: o admin cadastra o profissional; o profissional importa o PDF e a IA monta o template; marca campos fixos e variáveis; conecta o Google Drive; a IA preenche só os campos variáveis; revisão humana e exportação em PDF ou Word." width="100%">
-<br><sub>Ilustração conceitual do fluxo principal.</sub>
+<img src="docs/assets/gifs/fluxo-laudo.gif" alt="Animação do fluxo em dez etapas: o admin cadastra a conta; o profissional importa o PDF do modelo; a IA monta o template; o profissional marca fixo e variável; conecta o Drive; confirma os arquivos; os dados são pseudonimizados; a IA preenche os campos variáveis; o profissional revisa o rascunho; exporta em PDF ou Word." width="100%">
+<br><sub>Ilustração conceitual do fluxo ponta a ponta. Etapas marcadas como "fila" rodam em segundo plano.</sub>
 </div>
 
-### O fluxo em 6 passos
+### O fluxo em 6 blocos
 
-| # | Passo | Quem | Observação |
+| # | Bloco | Quem | Observação |
 |:-:|---|---|---|
 | 1 | **Cadastro da conta** | Admin (dono do sistema) | Gerencia contas, planos e acessos. Não vê conteúdo clínico. |
 | 2 | **Importação do modelo** | Profissional + IA | Envia o PDF; a IA monta o template (layout, fontes, cores, logo, tabelas, campos). Roda em segundo plano. |
 | 3 | **Fixo × variável** | Profissional | Revisa o template e marca o que é fixo e o que muda por paciente. |
-| 4 | **Fonte de dados** | Profissional | Conecta o Google Drive (somente leitura). Confirma **quais arquivos** serão usados. |
+| 4 | **Fonte de dados** | Profissional | Conecta o Google Drive (somente leitura) e confirma **quais arquivos** serão usados. |
 | 5 | **Geração do rascunho** | IA | Preenche apenas os campos variáveis, com dados pseudonimizados. |
 | 6 | **Revisão e exportação** | Profissional | Edita no editor interno, aprova e exporta em **PDF ou Word**. |
 
-### Diagrama do fluxo do laudo
+Detalhamento etapa a etapa, atores e barreiras de privacidade: [`docs/processo-do-sistema.md`](docs/processo-do-sistema.md).
 
-```mermaid
-flowchart LR
-    A[Admin cadastra o profissional] --> B[Profissional importa o PDF do modelo]
-    B --> C[IA monta o template estruturado]
-    C --> D[Profissional marca campos fixos e variaveis]
-    D --> E[Conecta a pasta do Google Drive]
-    E --> F[Sistema lista os arquivos do paciente]
-    F --> G{Profissional confirma os arquivos?}
-    G -- Nao --> F
-    G -- Sim --> H[IA preenche somente os campos variaveis]
-    H --> I[Rascunho no editor interno]
-    I --> J{Profissional aprova?}
-    J -- Ajustar --> I
-    J -- Sim --> K[Exporta em PDF ou Word]
-```
+### Sequência de geração
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/sequencia-geracao-dark.svg">
+  <img src="docs/assets/sequencia-geracao-light.svg" alt="Sequência: o profissional confirma os arquivos e pede o rascunho; reports enfileira a tarefa; o worker pseudonimiza os dados; shared/ai pede o preenchimento ao provedor de IA só com o necessário; os identificadores são restaurados e o rascunho é salvo para revisão." width="100%">
+</picture>
 
 <details>
 <summary><b>📁 Como os arquivos do paciente são associados</b></summary>
@@ -98,43 +91,28 @@ flowchart LR
 - Convenção de nome: `Nome do Paciente - 0123.pdf`. O número é opcional e só obrigatório quando há nomes repetidos.
 - Arquivos fora do padrão vão para uma lista de **não identificados**, associados **manualmente** pelo profissional.
 - A IA **nunca** decide a qual paciente um arquivo pertence.
+- Antes de gerar o laudo, o sistema mostra **quais arquivos serão usados** e o profissional confirma.
 - Um profissional pode ter vários modelos (avaliação, evolução, alta etc.).
 
 </details>
 
 <a id="arquitetura"></a>
-<img src="docs/assets/section-arquitetura.svg" alt="Seção: Arquitetura" width="100%">
+
+## Arquitetura
 
 **Monólito modular**: um único backend dividido em módulos independentes. Sem microserviços.
 
-```mermaid
-flowchart TB
-    FE[Frontend React + TypeScript] -->|REST| API[Backend FastAPI]
-    subgraph MON[Monolito modular]
-        direction TB
-        ID[identity]
-        OR[organizations]
-        PA[patients]
-        TE[templates]
-        IN[integrations]
-        RE[reports]
-        CO[compliance]
-        AI[shared/ai]
-    end
-    API --> MON
-    RE -->|via service| TE
-    RE -->|via service| PA
-    RE -->|via service| IN
-    TE -.->|interface do provedor| AI
-    RE -.->|interface do provedor| AI
-    AI -.-> LLM[Provedor de IA - Claude primeiro]
-    MON --> DB[(PostgreSQL com RLS)]
-    MON --> Q[(Fila de tarefas em PostgreSQL)]
-    Q --> W[Worker em segundo plano]
-    IN -->|somente leitura| GD[Google Drive]
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/arquitetura-dark.svg">
+  <img src="docs/assets/arquitetura-light.svg" alt="Arquitetura: o frontend React fala REST com o backend FastAPI, organizado em módulos e na camada shared/ai; o backend usa PostgreSQL e uma fila em tabela consumida por um worker; integrations lê o Google Drive somente leitura e shared/ai fala com o provedor de IA." width="100%">
+</picture>
 
 ### Módulos
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/modulos-dark.svg">
+  <img src="docs/assets/modulos-light.svg" alt="Mapa dos sete módulos (compliance, identity, integrations, organizations, patients, reports, templates) e da camada shared/ai, com a responsabilidade de cada um." width="100%">
+</picture>
 
 | Módulo | Responsabilidade |
 |---|---|
@@ -145,6 +123,7 @@ flowchart TB
 | `patients` | Pacientes de cada profissional |
 | `reports` | Geração, editor, revisão e exportação do laudo |
 | `templates` | Modelos de laudo, importação do PDF, campos fixos e variáveis |
+| `shared/ai` | Interface do provedor de IA (camada compartilhada) |
 
 ### Como os módulos se comunicam
 
@@ -152,35 +131,15 @@ flowchart TB
 - O **repository** isola o acesso a dados. Services nunca fazem query direta.
 - Módulos conversam **apenas por interfaces públicas (services)**. Nunca acessam tabelas ou repositories de outro módulo.
 - **`shared/ai`** define a interface do provedor de IA. Nenhum módulo chama um provedor diretamente, então trocar de provedor é uma mudança isolada.
-- Tarefas pesadas (importar PDF, ler o Drive, gerar laudo) rodam em segundo plano numa **fila em tabela do PostgreSQL**, consumida por um worker. Migrar para Redis só se o volume justificar.
 
-### Sequência de geração do laudo
+### Fila de tarefas
 
-```mermaid
-sequenceDiagram
-    actor P as Profissional
-    participant R as reports (service)
-    participant Q as Fila PostgreSQL
-    participant W as Worker
-    participant S as Pseudonimizacao
-    participant AI as shared/ai
-    participant L as Provedor de IA
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/fila-tarefas-dark.svg">
+  <img src="docs/assets/fila-tarefas-light.svg" alt="A requisição REST enfileira a tarefa em uma tabela do PostgreSQL e responde que foi aceita; um worker consome as tarefas de importar PDF, ler o Drive e gerar laudo e salva o resultado no banco." width="100%">
+</picture>
 
-    P->>R: Solicita rascunho e confirma os arquivos
-    R->>Q: Enfileira a tarefa de geracao
-    R-->>P: Aceito (processamento em segundo plano)
-    Q->>W: Entrega a tarefa
-    W->>S: Dados do paciente + campos variaveis
-    S-->>W: Texto com codigos, ex. PACIENTE_1
-    W->>AI: Pede preenchimento com a chave do profissional
-    AI->>L: Envia somente o necessario, ja pseudonimizado
-    L-->>AI: Campos preenchidos
-    AI-->>W: Resultado
-    W->>S: Restaura os identificadores
-    W->>R: Salva o rascunho
-    P->>R: Revisa e edita no editor interno
-    P->>R: Aprova e exporta em PDF ou Word
-```
+Tarefas pesadas (importar PDF, ler o Drive, gerar laudo) rodam em segundo plano numa **fila em tabela do PostgreSQL**, consumida por um worker. Migrar para Redis só se o volume justificar.
 
 ### Stack
 
@@ -207,13 +166,22 @@ sequenceDiagram
 | Exportação em PDF e Word | |
 
 <a id="privacidade"></a>
-<img src="docs/assets/section-privacidade.svg" alt="Seção: Privacidade e segurança" width="100%">
+
+## Privacidade e segurança (LGPD)
 
 Dados de saúde são dados pessoais **sensíveis**. Estas regras são inegociáveis no projeto.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/isolamento-lgpd-dark.svg">
+  <img src="docs/assets/isolamento-lgpd-light.svg" alt="Duas camadas de isolamento: filtro pelo profissional logado na aplicação e Row-Level Security no PostgreSQL. O profissional A lê só os seus registros; o profissional B e o admin não alcançam registros clínicos de A. Outras barreiras: chave de IA criptografada, pseudonimização, ausência de log de conteúdo e 2FA obrigatório." width="100%">
+</picture>
+
 <div align="center">
-<img src="docs/assets/pseudonimizacao.svg" alt="Ilustração conceitual: o nome fictício Maria Exemplo vira o código PACIENTE_1 antes de ir à IA e é restaurado no rascunho." width="90%">
+<img src="docs/assets/gifs/pseudonimizacao.gif" alt="Animação com dados fictícios: o nome Maria Exemplo e o CPF viram códigos como [PACIENTE_1] no sistema; a IA recebe só os códigos e preenche os campos; os códigos são restaurados e o rascunho abre para revisão humana." width="100%">
+<br><sub>Pseudonimização antes da IA. Todos os exemplos são fictícios.</sub>
 </div>
+
+<br>
 
 | 🛡️ Regra | Como será aplicada |
 |---|---|
@@ -233,56 +201,75 @@ Dados de saúde são dados pessoais **sensíveis**. Estas regras são inegociáv
 Testes obrigatórios para essas garantias: isolamento entre profissionais (incluindo RLS), pseudonimização antes da IA e ausência de conteúdo sensível em logs.
 
 <a id="status"></a>
-<img src="docs/assets/section-status.svg" alt="Seção: Status e roadmap" width="100%">
 
-Legenda: ✅ Concluído · 🚧 Em andamento · 📝 Planejado
+## Status e roadmap
+
+Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 
 ### Estado atual
 
 | Item | Status |
 |---|:-:|
-| Regras, arquitetura e escopo (`AGENTS.md`) | ✅ Concluído |
-| Configuração do OpenSpec | ✅ Concluído |
-| Código do backend | 📝 Planejado |
-| Código do frontend | 📝 Planejado |
-| Banco, migrações e RLS | 📝 Planejado |
-| CI (lint, tipagem, testes, varredura de dependências e segredos) | 📝 Planejado |
+| Regras, arquitetura e escopo (`AGENTS.md`) | ✅ |
+| Configuração do OpenSpec | ✅ |
+| Backend: esqueleto FastAPI com `GET /health`, configuração, banco e Alembic (sem regras de negócio) | 🔎 |
+| Frontend: Vite, React e TypeScript, só a página inicial | 🔎 |
+| Docker Compose: PostgreSQL (porta 5433 no host) e backend (porta 8000) | 🔎 |
+| `make lint`, `make test` e `make migrate` funcionando localmente | 🔎 |
+| CI no GitHub Actions: workflow escrito, **nunca executou** (ainda não há repositório remoto) | 🔎 |
+| Todas as funcionalidades de negócio (login, pacientes, templates, Drive, IA, laudos) | 📝 |
+| RLS | 📝 |
+| Varredura de dependências e segredos no CI | 📝 |
 
 ### Roadmap por fases
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/roadmap-dark.svg">
+  <img src="docs/assets/roadmap-light.svg" alt="Roadmap: Fase 0 fundação, implementada e em verificação; fases planejadas 1 identity, 2 patients com RLS, 3 shared/ai e templates, 4 integrations e reports." width="100%">
+</picture>
+
 | Fase | Entrega | Status |
 |:-:|---|:-:|
-| **0** | **Fundação**: estrutura do monorepo, Docker, `Makefile`, base do backend e frontend, CI (mudança `fundacao-do-projeto`) | 📝 Planejado |
-| **1** | **`identity`**: login, JWT, 2FA e roles | 📝 Planejado |
-| **2** | **`patients` + RLS**: pacientes por profissional e isolamento no banco | 📝 Planejado |
-| **3** | **`shared/ai` + `templates`**: abstração do provedor, importação do PDF, campos fixos e variáveis | 📝 Planejado |
-| **4** | **`integrations` + `reports`**: Google Drive, geração, editor, revisão e exportação | 📝 Planejado |
+| **0** | **Fundação**: estrutura do monorepo, Docker, `Makefile`, base do backend e frontend, CI (mudança `fundacao-do-projeto`) | 🔎 |
+| **1** | **`identity`**: login, JWT, 2FA e roles | 📝 |
+| **2** | **`patients` + RLS**: pacientes por profissional e isolamento no banco | 📝 |
+| **3** | **`shared/ai` + `templates`**: abstração do provedor, importação do PDF, campos fixos e variáveis | 📝 |
+| **4** | **`integrations` + `reports`**: Google Drive, geração, editor, revisão e exportação | 📝 |
 
 > O detalhamento de cada fase será feito como mudanças do OpenSpec; este roadmap pode ser refinado ao longo do caminho.
 
 <a id="instalacao"></a>
-<img src="docs/assets/section-instalacao.svg" alt="Seção: Instalação e comandos" width="100%">
 
-> [!WARNING]
-> **Alvo da Fase 0, disponível após a mudança `fundacao-do-projeto`.** Hoje o repositório ainda não tem `docker-compose.yml`, `Makefile` nem código. Os comandos abaixo descrevem o fluxo planejado e **ainda não funcionam**.
+## Instalação e comandos
 
-### Pré-requisitos (planejados)
+> [!NOTE]
+> **Fase 0 implementada e em verificação.** Existem `docker-compose.yml`, `Makefile`, o esqueleto do backend (apenas `GET /health`) e do frontend (página inicial). **Não há** funcionalidade de negócio, nem o serviço de frontend ou o worker no Compose. A API do SaudIA é **privada**: não há API pública.
+
+### Pré-requisitos
 
 - Docker e Docker Compose
 - Git
-- `make`
+- `make` (no Windows: `winget install GnuWin32.Make`)
+- Python 3.13 e Node 24 para rodar lint e testes fora do contêiner
 - Um arquivo `.env` criado a partir de `.env.example` (variáveis de ambiente; **nunca** commitar o `.env`)
 
-### Comandos planejados
+### Comandos
 
 ```bash
-# Alvo da Fase 0 (ainda nao disponivel)
-cp .env.example .env     # preencha os valores localmente; nao commite
-docker compose up        # sobe backend, frontend, banco e worker
+cp .env.example .env     # ajuste os valores localmente; nao commite
+docker compose up        # sobe PostgreSQL (porta 5433 no host) e backend (porta 8000)
+curl localhost:8000/health
 
-make test                # roda todos os testes
-make lint                # linters e checagem de tipos
-make migrate             # aplica as migracoes do banco
+make migrate             # aplica as migracoes do banco (no contêiner do backend)
+make lint                # Ruff, mypy, ESLint e tsc
+make test                # sobe o banco e roda testes do backend e do frontend
+```
+
+`make lint` e `make test` usam o ambiente virtual do backend. Crie-o uma vez:
+
+```bash
+cd backend && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"   # Linux/macOS: .venv/bin/pip
+cd ../frontend && npm install
 ```
 
 ### Estrutura de pastas alvo
@@ -307,14 +294,16 @@ SaudIA/
     └── src/features/        (uma pasta por funcionalidade)
 ```
 
-As pastas serão criadas apenas quando forem necessárias.
-
-### API e documentação
-
-A API do SaudIA é **privada**. A documentação visual deste repositório serve apenas para entender o projeto; não há API pública.
+As pastas dos módulos serão criadas apenas quando forem necessárias.
 
 <a id="desenvolvimento"></a>
-<img src="docs/assets/section-desenvolvimento.svg" alt="Seção: Fluxo de desenvolvimento" width="100%">
+
+## Fluxo de desenvolvimento
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/desenvolvimento-dark.svg">
+  <img src="docs/assets/desenvolvimento-light.svg" alt="Fluxo de desenvolvimento: OpenSpec, TDD, qualidade local com make lint e make test, Git em dev e CI. De dev vai para main ao fim do dia, com backup da main antes do merge e tags SemVer nos marcos." width="100%">
+</picture>
 
 | Prática | Como |
 |---|---|
@@ -327,7 +316,8 @@ A API do SaudIA é **privada**. A documentação visual deste repositório serve
 | **Clean Code** | Funções pequenas, comentários curtos e objetivos, código em regions e em ordem alfabética quando fizer sentido. |
 
 <a id="contribuicao"></a>
-<img src="docs/assets/section-contribuicao.svg" alt="Seção: Contribuição e decisões pendentes" width="100%">
+
+## Contribuição e decisões pendentes
 
 ### Fluxo de Git
 
@@ -351,9 +341,12 @@ Este é um projeto privado. As regras completas estão em [`AGENTS.md`](AGENTS.m
 | Provedor de IA padrão | Sugestão: Claude, com a abstração pronta para outros |
 | Vínculo de registros entre profissionais da clínica | Só no futuro, com consentimento explícito do paciente |
 
-<div align="center">
+### Documentação visual
 
-<img src="docs/assets/divider.svg" alt="" width="60%">
+- [`docs/processo-do-sistema.md`](docs/processo-do-sistema.md): atores, etapas, módulos, fila e barreiras LGPD.
+- [`docs/assets/README.md`](docs/assets/README.md): design system (paleta, tipografia, ícones).
+
+<div align="center">
 
 **SaudIA** · Software proprietário, todos os direitos reservados · Documento em evolução junto com o projeto
 

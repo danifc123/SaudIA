@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 780" width="1180" height="780" role="img" aria-labelledby="t d">
+<title id="t">Família de ícones do SaudIA</title><desc id="d">Grade 24 por 24, traço 1,75, pontas arredondadas; um ícone por conceito do sistema.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#0B2A3C}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#4A6176}
+.xs{font-size:10.5px;fill:#4A6176}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#0F766E;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#8AA0B3}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+
+</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#1D4ED8"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#0F766E"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#B45309"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#4A6176"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#BE123C"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#8AA0B3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#D5E1EC"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F9FC"/><stop offset="1" stop-color="#EAF1F7"/></linearGradient></defs>
+<rect width="1180" height="780" rx="20" fill="url(#gbg)"/><rect width="1180" height="780" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1178.5" height="778.5" rx="19.5" fill="none" stroke="#C3D3E2" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >DESIGN SYSTEM · ÍCONES</text>
+<text x="40" y="84" class="h1" >Uma família, um traço</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">24×24 · traço 1,75 · pontas e junções arredondadas</text>
+<rect x="24" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8.5" r="3.4"/><path d="M3 20.5c0-3.7 2.8-6 6.5-6 1.3 0 2.4.3 3.4.8"/><path d="M18 11l3.2 1.2v2.7c0 2.2-1.4 3.7-3.2 4.4-1.8-.7-3.2-2.2-3.2-4.4v-2.7z"/></g>
+<text x="115.0" y="188" class="mono mid" style="font-size:10px">administrador</text>
+<rect x="214" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="3.4"/><path d="M3.5 20.5c0-3.7 2.9-6 6.5-6s6.5 2.3 6.5 6"/><path d="M19 4.5v5M16.5 7h5"/></g>
+<text x="305.0" y="188" class="mono mid" style="font-size:10px">profissional</text>
+<rect x="404" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.8"/><path d="M4.8 20.5c0-3.9 3.2-6.4 7.2-6.4s7.2 2.5 7.2 6.4"/></g>
+<text x="495.0" y="188" class="mono mid" style="font-size:10px">paciente</text>
+<rect x="594" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(669.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></g>
+<text x="685.0" y="188" class="mono mid" style="font-size:10px">pdf-modelo</text>
+<rect x="784" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(859.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.8"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/><path d="M12 9.2l.95 1.85 1.85.95-1.85.95L12 14.8l-.95-1.85-1.85-.95 1.85-.95z"/></g>
+<text x="875.0" y="188" class="mono mid" style="font-size:10px">ia</text>
+<rect x="974" y="120" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(1049.0 136) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.8"/><path d="M4 9.5h16M10 9.5V20"/><path d="M13.5 13.5h3.5M13.5 16.5h2"/></g>
+<text x="1065.0" y="188" class="mono mid" style="font-size:10px">template-campos</text>
+<rect x="24" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 18.5a4.5 4.5 0 0 1-.9-8.9 6 6 0 0 1 11.2 1.5 3.8 3.8 0 0 1-.8 7.4z"/><circle cx="12.2" cy="14" r="1.6"/><path d="M8.7 14c.8-1.2 2-2 3.5-2s2.7.8 3.5 2c-.8 1.2-2 2-3.5 2s-2.7-.8-3.5-2z"/></g>
+<text x="115.0" y="298" class="mono mid" style="font-size:10px">drive-somente-leitura</text>
+<rect x="214" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5c2.6 1.4 5 2 8 2s5.4-.6 8-2V12c0 4.4-3.4 7.2-8 8.5C7.4 19.2 4 16.4 4 12z"/><path d="M8.2 11.6h2.4M13.4 11.6h2.4"/><path d="M9.5 15.2c1.6 1 3.4 1 5 0"/></g>
+<text x="305.0" y="298" class="mono mid" style="font-size:10px">pseudonimizacao</text>
+<rect x="404" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.7 2.7L16.2 9.4"/></g>
+<text x="495.0" y="298" class="mono mid" style="font-size:10px">revisao-humana</text>
+<rect x="594" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(669.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.8 11l4.2 4.2 4.2-4.2"/><path d="M5 19.5h14"/></g>
+<text x="685.0" y="298" class="mono mid" style="font-size:10px">exportar</text>
+<rect x="784" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(859.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6"/><path d="M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="875.0" y="298" class="mono mid" style="font-size:10px">banco-de-dados</text>
+<rect x="974" y="230" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(1049.0 246) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="13" height="4" rx="1.6"/><rect x="3" y="10" width="13" height="4" rx="1.6"/><rect x="3" y="16" width="13" height="4" rx="1.6"/><path d="M18.5 9l2.8 3-2.8 3"/></g>
+<text x="1065.0" y="298" class="mono mid" style="font-size:10px">fila-worker</text>
+<rect x="24" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.6c0 4.5-3.1 7.9-7.5 9.4-4.4-1.5-7.5-4.9-7.5-9.4V6z"/><path d="M8.8 12l2.3 2.3 4.2-4.4"/></g>
+<text x="115.0" y="408" class="mono mid" style="font-size:10px">escudo-lgpd</text>
+<rect x="214" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2.6"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path d="M12 14.5v2.5"/></g>
+<text x="305.0" y="408" class="mono mid" style="font-size:10px">cadeado-2fa</text>
+<rect x="404" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="3.8"/><path d="M10.8 12.8L20 3.6M16.5 7.1l2.9 2.9"/></g>
+<text x="495.0" y="408" class="mono mid" style="font-size:10px">chave</text>
+<rect x="594" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(669.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></g>
+<text x="685.0" y="408" class="mono mid" style="font-size:10px">olho</text>
+<rect x="784" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(859.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h6a1 1 0 0 1 1 1v1.2H8V5a1 1 0 0 1 1-1z"/><path d="M8 5.2H6.8a1.8 1.8 0 0 0-1.8 1.8v11.2a1.8 1.8 0 0 0 1.8 1.8h10.4a1.8 1.8 0 0 0 1.8-1.8V7a1.8 1.8 0 0 0-1.8-1.8H16"/><path d="M8.8 13.2l2.2 2.2 4.2-4.4"/></g>
+<text x="875.0" y="408" class="mono mid" style="font-size:10px">modulo-compliance</text>
+<rect x="974" y="340" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(1049.0 356) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.8"/><circle cx="8.8" cy="11" r="2"/><path d="M5.6 16.2c.6-1.6 1.8-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M14.6 10h3.8M14.6 14h2.6"/></g>
+<text x="1065.0" y="408" class="mono mid" style="font-size:10px">modulo-identity</text>
+<rect x="24" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></g>
+<text x="115.0" y="518" class="mono mid" style="font-size:10px">modulo-integrations</text>
+<rect x="214" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 21V5.2A2.2 2.2 0 0 1 6.7 3h5.6a2.2 2.2 0 0 1 2.2 2.2V21"/><path d="M14.5 10.5h3a2 2 0 0 1 2 2V21M3 21h18"/><path d="M8 7.5h2.5M8 11.5h2.5M8 15.5h2.5"/></g>
+<text x="305.0" y="518" class="mono mid" style="font-size:10px">modulo-organizations</text>
+<rect x="404" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5S4.5 16.3 4.5 10.2A4.2 4.2 0 0 1 12 7.8a4.2 4.2 0 0 1 7.5 2.4c0 6.1-7.5 10.3-7.5 10.3z"/><path d="M7.8 12h2.2l1.2-2.2 1.8 4.2 1.2-2h2"/></g>
+<text x="495.0" y="518" class="mono mid" style="font-size:10px">modulo-patients</text>
+<rect x="594" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(669.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 17v-2.5M12 17v-5M15 17v-3.5"/></g>
+<text x="685.0" y="518" class="mono mid" style="font-size:10px">modulo-reports</text>
+<rect x="784" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(859.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.8"/><path d="M4 9.5h16M10 9.5V20"/><path d="M13.5 13.5h3.5M13.5 16.5h2"/></g>
+<text x="875.0" y="518" class="mono mid" style="font-size:10px">modulo-templates</text>
+<rect x="974" y="450" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(1049.0 466) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2.8"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/><path d="M12 9.2l.95 1.85 1.85.95-1.85.95L12 14.8l-.95-1.85-1.85-.95 1.85-.95z"/></g>
+<text x="1065.0" y="518" class="mono mid" style="font-size:10px">modulo-shared-ai</text>
+<rect x="24" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.3 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9L14 9.2V3"/><path d="M8 14.5h8"/></g>
+<text x="115.0" y="628" class="mono mid" style="font-size:10px">teste-tdd</text>
+<rect x="214" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g>
+<text x="305.0" y="628" class="mono mid" style="font-size:10px">git-branch</text>
+<rect x="404" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.2L16.3 4.5a2.1 2.1 0 0 1 3 3L8 18.8z"/><path d="M14.3 6.5l3 3"/></g>
+<text x="495.0" y="628" class="mono mid" style="font-size:10px">editor</text>
+<rect x="594" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(669.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
+<text x="685.0" y="628" class="mono mid" style="font-size:10px">container</text>
+<rect x="784" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(859.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5h11.5l-2.3 3.8 2.3 3.7H5"/></g>
+<text x="875.0" y="628" class="mono mid" style="font-size:10px">bandeira</text>
+<rect x="974" y="560" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(1049.0 576) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5-8.5 4.5L3.5 8z"/><path d="M3.5 12.2l8.5 4.5 8.5-4.5M3.5 16.4l8.5 4.5 8.5-4.5"/></g>
+<text x="1065.0" y="628" class="mono mid" style="font-size:10px">camadas</text>
+<rect x="24" y="670" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(99.0 686) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></g>
+<text x="115.0" y="738" class="mono mid" style="font-size:10px">bloqueio</text>
+<rect x="214" y="670" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(289.0 686) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.6 12.6l6.8 6M15.4 12.6l-6.8 6"/></g>
+<text x="305.0" y="738" class="mono mid" style="font-size:10px">documento-log</text>
+<rect x="404" y="670" width="182" height="98" rx="12" fill="#FFFFFF" stroke="#C3D3E2"/>
+<g transform="translate(479.0 686) scale(1.333)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="14" rx="2.6"/><path d="M3 9h18M7 6.8h.01M10 6.8h.01"/><path d="M8 21h8"/></g>
+<text x="495.0" y="738" class="mono mid" style="font-size:10px">web</text>
+</svg>

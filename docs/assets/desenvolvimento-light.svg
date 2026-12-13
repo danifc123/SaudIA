@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 600" width="1180" height="600" role="img" aria-labelledby="t d">
+<title id="t">Fluxo de desenvolvimento: OpenSpec, TDD e Git</title><desc id="d">Cada mudança nasce no OpenSpec (proposta, specs, design e tarefas), é implementada em TDD, passa por lint, tipagem e testes, é commitada em dev com Conventional Commits em inglês e roda no CI. De dev vai para main ao fim do dia, com backup/main antes do merge e tags SemVer nos marcos.</desc>
+<style>
+text{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;fill:#0B2A3C}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.h1{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.h2{font-size:15.5px;font-weight:650}
+.t{font-size:14.5px;font-weight:650}
+.s{font-size:12px;fill:#4A6176}
+.xs{font-size:10.5px;fill:#4A6176}
+.eyebrow{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;letter-spacing:.22em;fill:#0F766E;font-weight:600}
+.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;font-size:11px;font-weight:700;fill:#8AA0B3}
+.mid{text-anchor:middle}
+.end{text-anchor:end}
+.bold{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.nd{opacity:1!important}[class~="mid"][class*="cap"],[class*=" cap"]{opacity:0}[class^="sq"]{opacity:1}}
+
+.flow{animation:dash 2s linear infinite}
+@keyframes dash{from{stroke-dashoffset:25.2}to{stroke-dashoffset:0}}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:.9;transform:scale(1.08)}}
+.pulse{animation:pulse 2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@media (prefers-reduced-motion:reduce){.flow,.pulse{animation:none}}
+
+.nd .box{transition:none}
+.n1{animation:nd1 15s linear infinite}.n1 .box{animation:bx1 15s linear infinite}.c1{stroke-dasharray:100;animation:cn1 15s linear infinite}.cap1{animation:cp1 15s linear infinite;opacity:0}
+.n2{animation:nd2 15s linear infinite}.n2 .box{animation:bx2 15s linear infinite}.c2{stroke-dasharray:100;animation:cn2 15s linear infinite}.cap2{animation:cp2 15s linear infinite;opacity:0}
+.n3{animation:nd3 15s linear infinite}.n3 .box{animation:bx3 15s linear infinite}.c3{stroke-dasharray:100;animation:cn3 15s linear infinite}.cap3{animation:cp3 15s linear infinite;opacity:0}
+.n4{animation:nd4 15s linear infinite}.n4 .box{animation:bx4 15s linear infinite}.c4{stroke-dasharray:100;animation:cn4 15s linear infinite}.cap4{animation:cp4 15s linear infinite;opacity:0}
+.n5{animation:nd5 15s linear infinite}.n5 .box{animation:bx5 15s linear infinite}.c5{stroke-dasharray:100;animation:cn5 15s linear infinite}.cap5{animation:cp5 15s linear infinite;opacity:0}
+
+
+@keyframes nd1{0%,0.00%{opacity:.38}0.00%{opacity:1}92.50%{opacity:1}98.33%,100%{opacity:.38}}
+@keyframes bx1{0%,0.00%{stroke:#C3D3E2;stroke-width:1.4}0.00%,16.67%{stroke:#B45309;stroke-width:2.6}17.07%,92.50%{stroke:#0F766E;stroke-width:1.4}98.33%,100%{stroke:#C3D3E2;stroke-width:1.4}}
+@keyframes cn1{0%,0.00%{stroke-dashoffset:100;opacity:.25}0.00%{stroke-dashoffset:100;opacity:.9}3.00%{stroke-dashoffset:0}92.50%{stroke-dashoffset:0;opacity:.9}98.33%,100%{stroke-dashoffset:100;opacity:.25}}
+@keyframes cp1{0%,0.00%{opacity:0}0.90%,15.77%{opacity:1}16.67%,100%{opacity:0}}
+
+
+@keyframes nd2{0%,16.66%{opacity:.38}16.67%{opacity:1}92.50%{opacity:1}98.33%,100%{opacity:.38}}
+@keyframes bx2{0%,16.66%{stroke:#C3D3E2;stroke-width:1.4}16.67%,33.33%{stroke:#B45309;stroke-width:2.6}33.73%,92.50%{stroke:#0F766E;stroke-width:1.4}98.33%,100%{stroke:#C3D3E2;stroke-width:1.4}}
+@keyframes cn2{0%,16.66%{stroke-dashoffset:100;opacity:.25}16.67%{stroke-dashoffset:100;opacity:.9}19.67%{stroke-dashoffset:0}92.50%{stroke-dashoffset:0;opacity:.9}98.33%,100%{stroke-dashoffset:100;opacity:.25}}
+@keyframes cp2{0%,16.66%{opacity:0}17.57%,32.43%{opacity:1}33.33%,100%{opacity:0}}
+
+
+@keyframes nd3{0%,33.32%{opacity:.38}33.33%{opacity:1}92.50%{opacity:1}98.33%,100%{opacity:.38}}
+@keyframes bx3{0%,33.32%{stroke:#C3D3E2;stroke-width:1.4}33.33%,50.00%{stroke:#B45309;stroke-width:2.6}50.40%,92.50%{stroke:#0F766E;stroke-width:1.4}98.33%,100%{stroke:#C3D3E2;stroke-width:1.4}}
+@keyframes cn3{0%,33.32%{stroke-dashoffset:100;opacity:.25}33.33%{stroke-dashoffset:100;opacity:.9}36.33%{stroke-dashoffset:0}92.50%{stroke-dashoffset:0;opacity:.9}98.33%,100%{stroke-dashoffset:100;opacity:.25}}
+@keyframes cp3{0%,33.32%{opacity:0}34.23%,49.10%{opacity:1}50.00%,100%{opacity:0}}
+
+
+@keyframes nd4{0%,49.99%{opacity:.38}50.00%{opacity:1}92.50%{opacity:1}98.33%,100%{opacity:.38}}
+@keyframes bx4{0%,49.99%{stroke:#C3D3E2;stroke-width:1.4}50.00%,66.67%{stroke:#B45309;stroke-width:2.6}67.07%,92.50%{stroke:#0F766E;stroke-width:1.4}98.33%,100%{stroke:#C3D3E2;stroke-width:1.4}}
+@keyframes cn4{0%,49.99%{stroke-dashoffset:100;opacity:.25}50.00%{stroke-dashoffset:100;opacity:.9}53.00%{stroke-dashoffset:0}92.50%{stroke-dashoffset:0;opacity:.9}98.33%,100%{stroke-dashoffset:100;opacity:.25}}
+@keyframes cp4{0%,49.99%{opacity:0}50.90%,65.77%{opacity:1}66.67%,100%{opacity:0}}
+
+
+@keyframes nd5{0%,66.66%{opacity:.38}66.67%{opacity:1}92.50%{opacity:1}98.33%,100%{opacity:.38}}
+@keyframes bx5{0%,66.66%{stroke:#C3D3E2;stroke-width:1.4}66.67%,83.33%{stroke:#B45309;stroke-width:2.6}83.73%,92.50%{stroke:#0F766E;stroke-width:1.4}98.33%,100%{stroke:#C3D3E2;stroke-width:1.4}}
+@keyframes cn5{0%,66.66%{stroke-dashoffset:100;opacity:.25}66.67%{stroke-dashoffset:100;opacity:.9}69.67%{stroke-dashoffset:0}92.50%{stroke-dashoffset:0;opacity:.9}98.33%,100%{stroke-dashoffset:100;opacity:.25}}
+@keyframes cp5{0%,66.66%{opacity:0}67.57%,82.43%{opacity:1}83.33%,100%{opacity:0}}
+</style><defs><marker id="ar-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#1D4ED8"/></marker><marker id="ar-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#0F766E"/></marker><marker id="ar-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#B45309"/></marker><marker id="ar-muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#4A6176"/></marker><marker id="ar-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#BE123C"/></marker><marker id="ar-faint" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1.5L8.5 5L1 8.5z" fill="#8AA0B3"/></marker><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.1" fill="#D5E1EC"/></pattern><linearGradient id="gbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6F9FC"/><stop offset="1" stop-color="#EAF1F7"/></linearGradient></defs>
+<rect width="1180" height="600" rx="20" fill="url(#gbg)"/><rect width="1180" height="600" rx="20" fill="url(#dots)" opacity=".7"/><rect x=".75" y=".75" width="1178.5" height="598.5" rx="19.5" fill="none" stroke="#C3D3E2" stroke-width="1.5"/>
+<text x="40" y="50" class="eyebrow" >FLUXO DE DESENVOLVIMENTO</text>
+<text x="40" y="84" class="h1" >Spec primeiro, teste primeiro, nunca na main</text>
+<text x="40" y="108" class="s" style="font-size:13.5px">Cada etapa acende em ordem. O CI está escrito, mas ainda não rodou no GitHub (sem repositório remoto).</text>
+<path d="M231 220 H262" stroke="#C3D3E2" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+<path class="cn c2" d="M231 220 H262" pathLength="100" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<path d="M459 220 H490" stroke="#C3D3E2" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+<path class="cn c3" d="M459 220 H490" pathLength="100" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<path d="M687 220 H718" stroke="#C3D3E2" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+<path class="cn c4" d="M687 220 H718" pathLength="100" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<path d="M915 220 H946" stroke="#C3D3E2" stroke-width="2" stroke-dasharray="4 6" fill="none"/>
+<path class="cn c5" d="M915 220 H946" pathLength="100" fill="none" stroke="#0F766E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#ar-teal)" opacity=".85"/>
+<g class="nd n1"><rect class="box" x="39" y="140" width="190" height="160" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/><rect class="tile" x="53" y="154" width="40" height="40" rx="11" fill="#1D4ED8" fill-opacity="0.1" stroke="#1D4ED8" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(61 162) scale(1.000)" fill="none" stroke="#1D4ED8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></g>
+<text x="215" y="168" class="num end" >01</text>
+<text x="55" y="216" class="t" >OpenSpec</text>
+<text x="55" y="232" class="s" >Proposta, specs,</text>
+<text x="55" y="247" class="s" >design e tarefas</text>
+<rect x="55" y="270" width="78" height="20" rx="10" fill="#1D4ED8" fill-opacity=".14" stroke="#1D4ED8" stroke-opacity=".6"/>
+<text x="94.2" y="284" class="mono mid" style="font-size:10px;font-weight:600;fill:#1D4ED8">spec-driven</text>
+</g>
+<g class="nd n2"><rect class="box" x="267" y="140" width="190" height="160" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/><rect class="tile" x="281" y="154" width="40" height="40" rx="11" fill="#0F766E" fill-opacity="0.1" stroke="#0F766E" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(289 162) scale(1.000)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6.2L5.3 17.6A2 2 0 0 0 7 20.5h10a2 2 0 0 0 1.7-2.9L14 9.2V3"/><path d="M8 14.5h8"/></g>
+<text x="443" y="168" class="num end" >02</text>
+<text x="283" y="216" class="t" >TDD</text>
+<text x="283" y="232" class="s" >Teste falha, mínimo</text>
+<text x="283" y="247" class="s" >para passar, refatora</text>
+<rect x="283" y="270" width="27" height="20" rx="10" fill="#0F766E" fill-opacity=".14" stroke="#0F766E" stroke-opacity=".6"/>
+<text x="296.6" y="284" class="mono mid" style="font-size:10px;font-weight:600;fill:#0F766E">AAA</text>
+</g>
+<g class="nd n3"><rect class="box" x="495" y="140" width="190" height="160" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/><rect class="tile" x="509" y="154" width="40" height="40" rx="11" fill="#0F766E" fill-opacity="0.1" stroke="#0F766E" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(517 162) scale(1.000)" fill="none" stroke="#0F766E" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.4l2.7 2.7L16.2 9.4"/></g>
+<text x="671" y="168" class="num end" >03</text>
+<text x="511" y="216" class="t" >Qualidade local</text>
+<text x="511" y="232" class="s" >make lint e make test:</text>
+<text x="511" y="247" class="s" >Ruff, mypy, ESLint, tsc</text>
+<rect x="511" y="270" width="59" height="20" rx="10" fill="#0F766E" fill-opacity=".14" stroke="#0F766E" stroke-opacity=".6"/>
+<text x="540.6" y="284" class="mono mid" style="font-size:10px;font-weight:600;fill:#0F766E">Makefile</text>
+</g>
+<g class="nd n4"><rect class="box" x="723" y="140" width="190" height="160" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/><rect class="tile" x="737" y="154" width="40" height="40" rx="11" fill="#1D4ED8" fill-opacity="0.1" stroke="#1D4ED8" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(745 162) scale(1.000)" fill="none" stroke="#1D4ED8" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></g>
+<text x="899" y="168" class="num end" >04</text>
+<text x="739" y="216" class="t" >Git em dev</text>
+<text x="739" y="232" class="s" >Conventional Commits</text>
+<text x="739" y="247" class="s" >em inglês</text>
+<rect x="739" y="270" width="27" height="20" rx="10" fill="#1D4ED8" fill-opacity=".14" stroke="#1D4ED8" stroke-opacity=".6"/>
+<text x="752.6" y="284" class="mono mid" style="font-size:10px;font-weight:600;fill:#1D4ED8">dev</text>
+</g>
+<g class="nd n5"><rect class="box" x="951" y="140" width="190" height="160" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/><rect class="tile" x="965" y="154" width="40" height="40" rx="11" fill="#B45309" fill-opacity="0.1" stroke="#B45309" stroke-opacity=".5" stroke-width="1"/>
+<g transform="translate(973 162) scale(1.000)" fill="none" stroke="#B45309" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></g>
+<text x="1127" y="168" class="num end" >05</text>
+<text x="967" y="216" class="t" >CI</text>
+<text x="967" y="232" class="s" >GitHub Actions: lint,</text>
+<text x="967" y="247" class="s" >tipagem e testes</text>
+<rect x="967" y="270" width="123" height="20" rx="10" fill="#B45309" fill-opacity=".14" stroke="#B45309" stroke-opacity=".6"/>
+<text x="1028.6" y="284" class="mono mid" style="font-size:10px;font-weight:600;fill:#B45309">ainda sem execução</text>
+</g>
+<text x="40" y="340" class="eyebrow" >GIT · DEV E MAIN</text>
+<rect x="39" y="354" width="1102" height="192" rx="14" fill="#FFFFFF" stroke="#C3D3E2" stroke-width="1.4"/>
+<text x="60" y="388" class="mono xs" style="fill:#1D4ED8;font-weight:700">dev · desenvolvimento diário</text>
+<text x="60" y="478" class="mono xs" style="fill:#0F766E;font-weight:700">main · produção (nunca commitar direto)</text>
+<path d="M60 400H1120" stroke="#1D4ED8" stroke-width="3" stroke-linecap="round"/><path d="M60 490H1120" stroke="#0F766E" stroke-width="3" stroke-linecap="round"/>
+<circle cx="130" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="220" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="300" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="390" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="470" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<circle cx="560" cy="400" r="6" fill="#F6F9FC" stroke="#1D4ED8" stroke-width="2.5"/>
+<text x="345" y="426" class="mono xs mid" style="font-size:10.5px">feat: · fix: · test: · refactor:</text>
+<path d="M640 490V524" stroke="#B45309" stroke-width="2" stroke-dasharray="4 4"/>
+<rect x="560" y="526" width="160" height="22" rx="11" fill="#B45309" fill-opacity=".14" stroke="#B45309" stroke-opacity=".6"/>
+<text x="640.0" y="541" class="mono mid" style="font-size:10.5px;font-weight:600;fill:#B45309">backup/main-AAAA-MM-DD</text>
+<path d="M700 400C700 440 780 450 780 490" fill="none" stroke="#0F766E" stroke-width="2.5" marker-end="url(#ar-teal)"/>
+<circle class="pulse" cx="740" cy="445.0" r="9" fill="#0F766E"/>
+<text x="760" y="430" class="s" style="font-size:11.5px">merge ao fim do dia</text>
+<circle cx="780" cy="490" r="7" fill="#0F766E"/>
+<circle cx="930" cy="490" r="6" fill="#B45309"/>
+<g transform="translate(918 446) scale(1.000)" fill="none" stroke="#B45309" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4.5h11.5l-2.3 3.8 2.3 3.7H5"/></g>
+<text x="930" y="520" class="mono xs mid" style="font-size:10.5px">tag anotada vX.Y.Z</text>
+<text x="930" y="535" class="xs mid" >em marcos estáveis</text>
+<text x="1100" y="478" class="xs end" >SemVer + push da tag</text>
+</svg>
