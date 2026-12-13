@@ -30,6 +30,10 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://saudia:ci-only-not-a-secret@localhost:5432/saudia
       TEST_DATABASE_URL: postgresql+psycopg://saudia:ci-only-not-a-secret@localhost:5432/saudia
+      # Valores fictícios, só para o CI (ENVIRONMENT=development não exige segredos fortes)
+      JWT_SECRET: change-me-ci-only-jwt-secret-0000000000
+      ENCRYPTION_KEY: change-me-dev-only-key000000000000000000000=
+      ENVIRONMENT: development
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

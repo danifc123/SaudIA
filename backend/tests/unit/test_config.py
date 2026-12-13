@@ -3,14 +3,26 @@ import pytest
 from app.config import ConfigurationError, load_settings
 
 URL_FICTICIA = "postgresql+psycopg://usuario_ficticio:senha_ficticia@localhost:5432/banco_ficticio"
+JWT_FICTICIO = "segredo-jwt-ficticio-para-testes-com-mais-de-32-caracteres"
+CHAVE_FICTICIA = "ZmFrZS1rZXktZm9yLXRlc3RzLW9ubHktMDEyMzQ1Njc4OTA="
+
+
+@pytest.fixture
+def ambiente_valido(monkeypatch: pytest.MonkeyPatch) -> pytest.MonkeyPatch:
+    """Define todas as variáveis obrigatórias com valores fictícios."""
+    monkeypatch.setenv("DATABASE_URL", URL_FICTICIA)
+    monkeypatch.setenv("JWT_SECRET", JWT_FICTICIO)
+    monkeypatch.setenv("ENCRYPTION_KEY", CHAVE_FICTICIA)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    return monkeypatch
 
 
 def test_deveria_falhar_na_inicializacao_quando_database_url_estiver_ausente(
-    monkeypatch: pytest.MonkeyPatch,
+    ambiente_valido: pytest.MonkeyPatch,
 ) -> None:
     # Arrange
-    monkeypatch.delenv("DATABASE_URL", raising=False)
-    monkeypatch.setenv("POSTGRES_PASSWORD", "valor-que-nao-pode-vazar")
+    ambiente_valido.delenv("DATABASE_URL")
+    ambiente_valido.setenv("POSTGRES_PASSWORD", "valor-que-nao-pode-vazar")
 
     # Act
     with pytest.raises(ConfigurationError) as erro:
@@ -22,13 +34,73 @@ def test_deveria_falhar_na_inicializacao_quando_database_url_estiver_ausente(
 
 
 def test_deveria_carregar_configuracao_quando_variaveis_obrigatorias_estiverem_definidas(
-    monkeypatch: pytest.MonkeyPatch,
+    ambiente_valido: pytest.MonkeyPatch,
 ) -> None:
-    # Arrange
-    monkeypatch.setenv("DATABASE_URL", URL_FICTICIA)
+    # Arrange: ambiente válido da fixture
 
     # Act
     settings = load_settings()
 
     # Assert
     assert settings.database_url == URL_FICTICIA
+    assert settings.access_token_minutes == 15
+    assert settings.environment == "development"
+
+
+def test_deveria_falhar_na_inicializacao_quando_jwt_secret_estiver_ausente(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.delenv("JWT_SECRET")
+
+    # Act
+    with pytest.raises(ConfigurationError) as erro:
+        load_settings()
+
+    # Assert
+    assert "JWT_SECRET" in str(erro.value)
+    assert JWT_FICTICIO not in str(erro.value)
+
+
+def test_deveria_recusar_segredo_de_exemplo_quando_ambiente_for_producao(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.setenv("ENVIRONMENT", "production")
+    ambiente_valido.setenv("JWT_SECRET", "change-me-dev-only-jwt-secret-0000000000")
+
+    # Act
+    with pytest.raises(ConfigurationError) as erro:
+        load_settings()
+
+    # Assert
+    assert "JWT_SECRET" in str(erro.value)
+    assert "change-me" not in str(erro.value)
+
+
+def test_deveria_recusar_segredo_curto_quando_ambiente_for_producao(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.setenv("ENVIRONMENT", "production")
+    ambiente_valido.setenv("JWT_SECRET", "curto")
+
+    # Act
+    with pytest.raises(ConfigurationError) as erro:
+        load_settings()
+
+    # Assert
+    assert "JWT_SECRET" in str(erro.value)
+
+
+def test_deveria_aceitar_segredos_fortes_quando_ambiente_for_producao(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.setenv("ENVIRONMENT", "production")
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert settings.is_production is True

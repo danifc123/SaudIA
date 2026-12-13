@@ -3,6 +3,9 @@
 from pydantic import ValidationError
 from pydantic_settings import BaseSettings
 
+SEGREDO_MINIMO_EM_PRODUCAO = 32
+MARCADOR_DE_VALOR_DE_EXEMPLO = "change-me"
+
 
 class ConfigurationError(RuntimeError):
     """Configuração inválida ou ausente. A mensagem cita só nomes de variáveis, nunca valores."""
@@ -12,14 +15,53 @@ class Settings(BaseSettings):
     """Variáveis de ambiente da aplicação."""
 
     database_url: str
+    jwt_secret: str
+    encryption_key: str
+    environment: str = "development"
+    access_token_minutes: int = 15
+    refresh_token_days: int = 7
+    challenge_token_minutes: int = 5
+    max_failed_attempts: int = 5
+    lockout_minutes: int = 15
+
+    @property
+    def is_production(self) -> bool:
+        """Indica se a aplicação roda em produção (cookies Secure e segredos fortes)."""
+        return self.environment == "production"
+
+    def weak_secrets(self) -> list[str]:
+        """Lista os nomes dos segredos fracos: curtos demais ou com valor de exemplo."""
+        segredos = {"JWT_SECRET": self.jwt_secret, "ENCRYPTION_KEY": self.encryption_key}
+        return [
+            nome
+            for nome, valor in segredos.items()
+            if len(valor) < SEGREDO_MINIMO_EM_PRODUCAO or MARCADOR_DE_VALOR_DE_EXEMPLO in valor
+        ]
+
+
+class DatabaseSettings(BaseSettings):
+    """Somente a URL do banco, para comandos que não precisam dos demais segredos (migrações)."""
+
+    database_url: str
+
+
+def load_database_url() -> str:
+    """Carrega apenas DATABASE_URL do ambiente; levanta ConfigurationError se faltar."""
+    try:
+        return DatabaseSettings().database_url  # type: ignore[call-arg]
+    except ValidationError:
+        raise ConfigurationError("Configuração inválida ou ausente: DATABASE_URL") from None
 
 
 def load_settings() -> Settings:
     """Carrega e valida as configurações; levanta ConfigurationError citando as variáveis."""
     try:
-        return Settings()  # type: ignore[call-arg]  # valores vêm do ambiente
+        settings = Settings()  # type: ignore[call-arg]  # valores vêm do ambiente
     except ValidationError as erro:
         variaveis = sorted({str(e["loc"][0]).upper() for e in erro.errors()})
         raise ConfigurationError(
             f"Configuração inválida ou ausente: {', '.join(variaveis)}"
         ) from None
+    if settings.is_production and (fracos := settings.weak_secrets()):
+        raise ConfigurationError(f"Segredo fraco ou de exemplo em produção: {', '.join(fracos)}")
+    return settings
