@@ -18,7 +18,7 @@
 - [x] 2.3 Modelo, repository (filtro por dono) e service com chave cifrada e `key_suffix`; verificar com testes unitários e de integração, incluindo a chave cifrada no banco
 - [x] 2.4 Schemas validando provedor e `base_url` (esquema, hosts permitidos) e roteador `PUT/GET/DELETE /api/v1/ai-credential`, admin 403; verificar com testes HTTP (chave nunca na resposta)
 - [x] 2.5 `POST /api/v1/ai-credential/test` com a chamada mínima via provedor (HTTP simulado): sucesso, chave recusada e sem credencial (404); verificar com testes HTTP
-- [x] 2.6 `AICredentialService.provider_for(owner_id)` como service público e dependência do FastAPI; verificar que outro módulo obtém o provedor sem a chave e que a ausência levanta o erro claro
+- [x] 2.6 `AICredentialService(...).provider()` (service já ligado ao dono) como service público e dependência do FastAPI; verificar que outro módulo obtém o provedor sem a chave e que a ausência levanta o erro claro
 - [x] 2.7 Teste de log da credencial (cadastro, uso, falha e remoção sem chave) e varredura de rotas para exigir autenticação; verificar com os testes passando
 
 ## 3. Fila de tarefas e worker (`shared/jobs`)
