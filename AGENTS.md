@@ -25,7 +25,7 @@ Fora (fases futuras): chat livre sobre o paciente, painel admin avançado, vínc
 
 | Camada | Tecnologia |
 |---|---|
-| Frontend | React + TypeScript |
+| Frontend | React + TypeScript, componentes de UI vindos da lib própria `libPersonal` (ver seção 6) |
 | Backend | Python + FastAPI |
 | Banco | PostgreSQL (SQLAlchemy + Alembic) |
 | Fila de tarefas | Tabela no PostgreSQL com worker (migrar para Redis só se crescer) |
@@ -123,6 +123,16 @@ Dados de saúde são dados pessoais **sensíveis**. Estas regras são inegociáv
 - Seguir sempre a convenção atual da versão em uso de cada framework.
 - Nível de código sênior/pleno. Nada que pareça código de iniciante.
 
+### Biblioteca de componentes (`libPersonal`)
+Repositório: https://github.com/danifc123/libPersonal.git. É a lib de UI própria do Daniel, usada para padronizar todos os sistemas dele.
+- **Todo componente de UI vive na lib.** Precisou de um componente novo? Crie na `libPersonal` primeiro, publique uma versão (tag SemVer) e só então importe no frontend do SaudIA.
+- **Nunca criar componente de UI genérico dentro do sistema.** Alterações em componentes existentes também são feitas na lib e propagadas por nova versão.
+- **O que fica no sistema:** telas, regras e composições específicas do SaudIA (ex.: tela de revisão do laudo). Elas montam componentes da lib e não os reimplementam.
+- **Versão fixada:** o `package.json` do frontend fixa a versão da lib. Atualizar é um passo deliberado, com os testes do frontend rodando.
+- **Desenvolvimento local:** usar `npm link` ou workspace para testar a lib no sistema antes de publicar a versão.
+- **Padrões da lib:** acessibilidade e textos em pt-BR desde a base.
+- **Pendência:** a lib ainda está em construção. Antes de implementar o frontend, conferir o que ela já oferece e como é instalada.
+
 ## 7. Testes
 
 - **TDD:** escrever o teste que falha, implementar o mínimo, refatorar. Não avançar com testes quebrando.
@@ -169,6 +179,7 @@ Rodar tudo localmente com `docker compose up`. O `Makefile` expõe:
 | Editor interno | Escolher a biblioteca de texto rico e a forma de exportar Word e PDF mantendo o layout |
 | Termos de uso, contrato de tratamento de dados e consentimento do paciente | Consultar advogado especialista em LGPD antes de vender |
 | Repositório privado no GitHub | Criar e vincular a `D:\SaudIA` |
+| Conclusão e publicação da `libPersonal` | Terminar a lib e definir como é instalada (npm/git) antes de iniciar o frontend |
 | Provedor de IA padrão | Sugestão: Claude, com a abstração pronta para outros |
 | Vínculo de registros entre profissionais da clínica | Só no futuro, e com consentimento explícito do paciente |
 
@@ -184,5 +195,6 @@ Rodar tudo localmente com `docker compose up`. O `Makefile` expõe:
 - Não emitir laudo sem revisão do profissional.
 - Não commitar segredos, chaves de API ou `.env`.
 - Não commitar direto na `main`.
+- Não criar componente de UI no sistema: criar na `libPersonal` e importar.
 - Não criar microserviços nem camadas "por precaução". Manter o que o tamanho do projeto exige.
 - Não colocar dados reais de pacientes em servidor doméstico.
