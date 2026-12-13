@@ -80,6 +80,7 @@ class AICredentialService:
         self._key = encryption_key
         self._allow_fake = allow_fake
         self._http_client = http_client
+        self._session = session
         self._credentials = AICredentialRepository(session)
 
     @classmethod
@@ -120,12 +121,14 @@ class AICredentialService:
         credential.encrypted_api_key = encrypt(api_key, self._key)
         credential.key_suffix = api_key[-KEY_SUFFIX_LENGTH:]
         saved = self._credentials.save(credential)
+        self._session.commit()
         log_security_event("ai_credential_saved", result="ok", user_id=self._owner_id)
         return saved
 
     def delete(self) -> None:
         """Remove a credencial do dono. Levanta AICredentialNotFoundError."""
         self._credentials.delete(self.get())
+        self._session.commit()
         log_security_event("ai_credential_deleted", result="ok", user_id=self._owner_id)
 
     # endregion

@@ -72,6 +72,7 @@ class TemplateService:
         credentials: AICredentialService,
         now: Callable[[], datetime] = lambda: datetime.now(UTC),
     ) -> None:
+        self._session = session
         self._owner_id = owner_id
         self._key = encryption_key
         self._credentials = credentials
@@ -135,6 +136,7 @@ class TemplateService:
             )
         )
         self._enqueue_import(template)
+        self._session.commit()
         logger.info("event=template_created template=%s status=%s", template.id, template.status)
         return template
 
@@ -154,6 +156,7 @@ class TemplateService:
         template.error_code = None
         template.confirmed_at = None
         self._enqueue_import(template)
+        self._session.commit()
         logger.info("event=template_reimport template=%s status=%s", template.id, template.status)
         return template
 
@@ -184,6 +187,7 @@ class TemplateService:
             template.status = REVIEW
             template.confirmed_at = None
         self._templates.save(template)
+        self._session.commit()
         return template
 
     def confirm(self, template_id: uuid.UUID) -> Template:
@@ -194,6 +198,7 @@ class TemplateService:
         template.status = CONFIRMED
         template.confirmed_at = self._now()
         self._templates.save(template)
+        self._session.commit()
         logger.info("event=template_confirmed template=%s status=%s", template.id, template.status)
         return template
 
@@ -204,10 +209,12 @@ class TemplateService:
     def delete_original(self, template_id: uuid.UUID) -> None:
         """Apaga só o PDF original; o modelo e a estrutura continuam."""
         self._templates.clear_original(self._get_locked(template_id))
+        self._session.commit()
 
     def delete(self, template_id: uuid.UUID) -> None:
         """Exclui definitivamente o modelo, com a estrutura e o PDF original."""
         self._templates.delete(self.get(template_id))
+        self._session.commit()
 
     # endregion
 
