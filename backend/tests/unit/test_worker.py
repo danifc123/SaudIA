@@ -82,3 +82,15 @@ def test_deveria_montar_o_runner_com_os_parametros_da_configuracao(
 
     # Assert
     assert recebidos["lock_seconds"] == 60 and recebidos["backoff_seconds"] == 5
+
+
+def test_deveria_registrar_o_executor_de_importacao_de_modelos_no_registro_do_worker() -> None:
+    # Arrange
+    config = _config()
+
+    # Act
+    registro = worker.build_worker_registry(config)
+
+    # Assert
+    assert registro.handler_for("template.import") is not None
+    assert registro.handler_for("noop") is not None

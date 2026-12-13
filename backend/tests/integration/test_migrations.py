@@ -200,3 +200,44 @@ def test_deveria_reverter_a_migracao_0004_sem_deixar_tabelas_nem_funcao(
     assert {"ai_credentials", "jobs"}.isdisjoint(tabelas)
     assert funcao is None
     command.upgrade(config, "head")
+
+
+def test_deveria_criar_tabela_de_modelos_com_rls_forcada_e_indice_unico_na_migracao_0005(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    with engine.connect() as conexao:
+        rls = conexao.execute(
+            text(
+                "SELECT relrowsecurity, relforcerowsecurity FROM pg_class"
+                " WHERE relname = 'templates'"
+            )
+        ).one()
+        politicas: list[str] = list(
+            conexao.execute(
+                text("SELECT policyname FROM pg_policies WHERE tablename = 'templates'")
+            ).scalars()
+        )
+    indices = {i["name"] for i in inspect(engine).get_indexes("templates")}
+
+    # Assert
+    assert tuple(rls) == (True, True)
+    assert list(politicas) == ["templates_owner_isolation"]
+    assert "uq_templates_owner_name" in indices
+
+
+def test_deveria_reverter_a_migracao_0005_sem_deixar_a_tabela_de_modelos(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    config = _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    command.downgrade(config, "0004")
+
+    # Assert
+    assert "templates" not in set(inspect(engine).get_table_names())
+    command.upgrade(config, "head")
