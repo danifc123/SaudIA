@@ -145,6 +145,7 @@ Repositório: https://github.com/danifc123/libPersonal.git. É a lib de UI próp
 - Todo bug corrigido ganha teste de regressão **antes** do fix.
 - Priorizar regras de negócio e pontos de integração. Não perseguir 100% de cobertura com testes triviais.
 - **Obrigatório testar:** isolamento entre profissionais, pseudonimização antes da IA, e ausência de conteúdo sensível em logs.
+- **Revisão de padrões:** ao terminar de aplicar cada spec, rodar `/revisar-spec` (script mecânico + agente revisor sobre o diff) antes do verify. Ele só sugere; as correções dependem de aprovação.
 
 ## 8. Qualidade e ferramentas
 
