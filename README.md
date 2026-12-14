@@ -208,7 +208,7 @@ Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 
 ### Estado atual
 
-Baseado no código e nas mudanças arquivadas em `openspec/changes/archive/` (leitura do repositório em 2026-12-14). Os testes **não** foram reexecutados ao atualizar esta tabela.
+Baseado no código e nas mudanças arquivadas em `openspec/changes/archive/` (leitura do repositório em 2026-12-14). Em 2026-12-14 foram executados `ruff`, `mypy`, ESLint, `tsc`, os 530 testes do backend (unitários e de integração) e os 2 do frontend: todos passaram. O workflow de CI e o `docker compose up` completo (com `backend` e `worker`) **não** foram executados.
 
 | Item | Status |
 |---|:-:|
@@ -249,7 +249,7 @@ Baseado no código e nas mudanças arquivadas em `openspec/changes/archive/` (le
 ## Instalação e comandos
 
 > [!NOTE]
-> Os comandos abaixo vêm do `Makefile`, do `docker-compose.yml` e do CI. **Não foram reexecutados** ao atualizar este README. O Compose sobe `db`, `backend` e `worker`; **não há** serviço de frontend nele. A API do SaudIA é **privada**: não há API pública. Referência dos endpoints: [`docs/api.md`](docs/api.md).
+> Os comandos abaixo vêm do `Makefile`, do `docker-compose.yml` e do CI. Lint e testes foram verificados rodando os mesmos comandos do `Makefile` diretamente (o próprio `make`, `make migrate` e `docker compose up` completo **não** foram executados). Se a porta `5433` do host estiver ocupada por outro PostgreSQL, os testes de integração falham com "password authentication failed": veja o [CONTRIBUTING](CONTRIBUTING.md#testes-de-integracao-e-conflito-de-porta). O Compose sobe `db`, `backend` e `worker`; **não há** serviço de frontend nele. A API do SaudIA é **privada**: não há API pública. Referência dos endpoints: [`docs/api.md`](docs/api.md).
 
 ### Pré-requisitos
 

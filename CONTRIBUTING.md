@@ -17,7 +17,7 @@ Copy-Item .env.example .env
 docker compose up
 ```
 
-Para lint e testes fora do contêiner, crie o ambiente virtual do backend e instale o frontend (comandos do README; não executados na criação deste guia):
+Para lint e testes fora do contêiner, crie o ambiente virtual do backend e instale o frontend (comandos do README; verificados em 2026-12-14 com Python 3.13.14 e Node 24.18.0):
 
 ```powershell
 cd backend
@@ -39,6 +39,20 @@ O `Makefile` é a interface padronizada:
 | `make db-up` | Sobe só o PostgreSQL e espera ficar saudável |
 
 Os testes de integração exigem `TEST_DATABASE_URL` (veja `.env.example`). O CI (`.github/workflows/ci.yml`) roda os mesmos passos em push e em pull request.
+
+**Estado verificado em 2026-12-14** (rodando os comandos do `Makefile` diretamente, sem o `make`): `ruff check`, `ruff format --check`, `mypy`, `npm run lint` e `npm test` passaram, e o `pytest` do backend passou com 530 testes (unitários e de integração). O alvo `make` em si, `make migrate` e o workflow de CI não foram executados.
+
+<a id="testes-de-integracao-e-conflito-de-porta"></a>
+
+### Testes de integração e conflito de porta
+
+O Compose publica o PostgreSQL na porta `5433` do host. Se outro PostgreSQL já escuta nela (por exemplo, um nativo do Windows), os testes conectam no banco errado e falham com `password authentication failed`, sem relação com o código. Para checar quem escuta a porta, no PowerShell:
+
+```powershell
+Get-NetTCPConnection -LocalPort 5433 -State Listen
+```
+
+Contorno usado na verificação: subir um PostgreSQL 17 de teste em outra porta, com as mesmas credenciais do `.env`, e apontar `TEST_DATABASE_URL` para essa porta ao rodar o `pytest`. [PERGUNTA: quer que a porta do host seja configurável no `docker-compose.yml` (por exemplo, por variável de ambiente)? Hoje ela é fixa em `5433`.]
 
 ## Fluxo de trabalho
 

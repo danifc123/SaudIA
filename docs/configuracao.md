@@ -10,7 +10,7 @@ A configuração do backend vem **somente de variáveis de ambiente** (`backend/
 Copy-Item .env.example .env
 ```
 
-Depois ajuste os valores localmente. (Comando de cópia: não executado nesta sessão.)
+Depois ajuste os valores localmente. O arquivo `.env` está no `.gitignore`.
 
 ## Variáveis
 

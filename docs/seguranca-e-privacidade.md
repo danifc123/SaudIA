@@ -1,6 +1,6 @@
 # Segurança e privacidade
 
-Dados de saúde são dados pessoais **sensíveis** (LGPD). Este documento separa o que **o código já faz** (verificado na leitura do código de 2026-12-14) do que as regras do projeto (`AGENTS.md`, seção 4) ainda **exigem e o código não entrega**. Nenhum teste foi executado nesta sessão: onde digo "o código faz", refiro-me ao que li, não a uma execução.
+Dados de saúde são dados pessoais **sensíveis** (LGPD). Este documento separa o que **o código já faz** (verificado na leitura do código de 2026-12-14) do que as regras do projeto (`AGENTS.md`, seção 4) ainda **exigem e o código não entrega**. A suíte do backend (530 testes, unitários e de integração) passou em 2026-12-14, mas onde digo "o código faz", refiro-me ao que li, não a um teste específico que eu tenha conferido caso a caso.
 
 > Esta página é documentação, não uma revisão de segurança. A skill `security-review` e uma segunda revisão independente continuam recomendadas antes de lidar com dado real (regra global do Daniel para auth e dado de usuário).
 
@@ -50,7 +50,7 @@ As rotas de pacientes, modelos, Drive, credencial de IA e tarefas usam `require_
 - Erros de validação (`422`) não repetem o valor enviado.
 - O uvicorn roda com `--no-access-log` (Dockerfile) para não duplicar o log com query string.
 
-Não verifiquei por varredura que nenhum outro `logger` em `backend/app` registra conteúdo; a regra do `AGENTS.md` pede um teste dedicado, e há `tests/unit/test_access_log_privacy.py` e `tests/integration/identity/test_security_log.py` (existência verificada, execução não).
+Não verifiquei por varredura que nenhum outro `logger` em `backend/app` registra conteúdo; a regra do `AGENTS.md` pede um teste dedicado, e há `tests/unit/test_access_log_privacy.py` e `tests/integration/identity/test_security_log.py` (existência verificada; ambos passaram na execução da suíte completa de 2026-12-14, mas não li o que cada um afirma).
 
 ### O que sai do sistema
 
