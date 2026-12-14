@@ -94,3 +94,29 @@ def test_deveria_registrar_o_executor_de_importacao_de_modelos_no_registro_do_wo
     # Assert
     assert registro.handler_for("template.import") is not None
     assert registro.handler_for("noop") is not None
+
+
+def test_deveria_registrar_a_sincronizacao_do_drive_quando_o_google_esta_configurado() -> None:
+    # Arrange
+    config = _config(
+        google_client_id="id-ficticio",
+        google_client_secret="segredo-ficticio",
+        google_redirect_uri="http://localhost/cb",
+    )
+
+    # Act
+    registro = worker.build_worker_registry(config)
+
+    # Assert
+    assert registro.handler_for("drive.sync") is not None
+
+
+def test_deveria_nao_registrar_a_sincronizacao_do_drive_sem_configuracao_do_google() -> None:
+    # Arrange
+    config = _config()
+
+    # Act
+    registro = worker.build_worker_registry(config)
+
+    # Assert
+    assert registro.handler_for("drive.sync") is None

@@ -16,7 +16,9 @@ from app.modules.identity.services.authorization import (
     require_roles,
 )
 
-ROTAS_PUBLICAS = ("/health", "/api/v1/auth/")
+# O retorno do Google chega sem login: o profissional é identificado pelo `state` assinado.
+CALLBACK_DO_DRIVE = "/api/v1/integrations/google-drive/callback"
+ROTAS_PUBLICAS = ("/health", "/api/v1/auth/", CALLBACK_DO_DRIVE)
 
 
 def _usuario(role: Role) -> User:
@@ -244,4 +246,29 @@ def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_modelos() -> None
 
     # Assert
     assert any(r.path.startswith("/api/v1/templates") for r in _rotas(app))
+    assert sem_contexto == []
+
+
+def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_do_drive_menos_o_callback() -> None:
+    # Arrange
+    from app.modules.integrations.routers.google_drive import (
+        get_drive_connection_service,
+        get_drive_file_service,
+    )
+
+    app = create_app()
+    prefixo = "/api/v1/integrations/google-drive"
+
+    # Act
+    sem_contexto = [
+        rota.path
+        for rota in _rotas(app)
+        if rota.path.startswith(prefixo)
+        and rota.path != CALLBACK_DO_DRIVE
+        and get_drive_connection_service not in _dependencias(rota.dependant)
+        and get_drive_file_service not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert any(r.path.startswith(prefixo) for r in _rotas(app))
     assert sem_contexto == []

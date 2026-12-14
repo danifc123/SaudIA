@@ -241,3 +241,61 @@ def test_deveria_reverter_a_migracao_0005_sem_deixar_a_tabela_de_modelos(
     # Assert
     assert "templates" not in set(inspect(engine).get_table_names())
     command.upgrade(config, "head")
+
+
+def test_deveria_criar_tabelas_do_drive_com_rls_forcada_e_unicidade_na_migracao_0006(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    with engine.connect() as conexao:
+        rls = {
+            tabela: tuple(
+                conexao.execute(
+                    text(
+                        "SELECT relrowsecurity, relforcerowsecurity FROM pg_class"
+                        " WHERE relname = :t"
+                    ),
+                    {"t": tabela},
+                ).one()
+            )
+            for tabela in ("drive_connections", "drive_files")
+        }
+        politicas: set[str] = set(
+            conexao.execute(
+                text(
+                    "SELECT policyname FROM pg_policies"
+                    " WHERE tablename IN ('drive_connections', 'drive_files')"
+                )
+            ).scalars()
+        )
+    inspetor = inspect(engine)
+    unicos_conexao = {
+        tuple(u["column_names"]) for u in inspetor.get_unique_constraints("drive_connections")
+    }
+    unicos_arquivo = {
+        tuple(u["column_names"]) for u in inspetor.get_unique_constraints("drive_files")
+    }
+
+    # Assert
+    assert rls == {"drive_connections": (True, True), "drive_files": (True, True)}
+    assert politicas == {"drive_connections_owner_isolation", "drive_files_owner_isolation"}
+    assert ("owner_id",) in unicos_conexao
+    assert ("owner_id", "drive_file_id") in unicos_arquivo
+
+
+def test_deveria_reverter_a_migracao_0006_sem_deixar_as_tabelas_do_drive(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    config = _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    command.downgrade(config, "0005")
+
+    # Assert
+    tabelas = set(inspect(engine).get_table_names())
+    assert not {"drive_connections", "drive_files"} & tabelas
+    command.upgrade(config, "head")
