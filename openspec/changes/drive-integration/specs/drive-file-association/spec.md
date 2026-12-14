@@ -78,7 +78,7 @@ O sistema SHALL permitir que o profissional associe um arquivo a um paciente seu
 #### Scenario: Desfazer a associação
 - **GIVEN** um arquivo associado a um paciente
 - **WHEN** o profissional desfaz a associação
-- **THEN** o arquivo volta a "não identificado" e a regra automática não o associa de novo nas próximas sincronizações
+- **THEN** o arquivo volta a "não identificado" com o motivo de associação desfeita e a regra automática não o associa de novo nas próximas sincronizações
 
 ### Requirement: Consulta dos arquivos
 O sistema SHALL permitir que o profissional liste os arquivos indexados com filtro por situação (identificados ou não identificados) e por paciente, com paginação, e SHALL mostrar o motivo nos não identificados.
