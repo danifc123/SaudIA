@@ -139,3 +139,34 @@ def test_deveria_ler_da_configuracao_os_parametros_da_fila(
         60,
         5,
     )
+
+
+def test_deveria_considerar_o_drive_nao_configurado_quando_faltar_qualquer_variavel_do_google(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.delenv("GOOGLE_CLIENT_ID", raising=False)
+    ambiente_valido.setenv("GOOGLE_CLIENT_SECRET", "segredo-ficticio")
+    ambiente_valido.setenv("GOOGLE_REDIRECT_URI", "http://localhost:8000/callback")
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert settings.google_drive_configured is False
+
+
+def test_deveria_considerar_o_drive_configurado_quando_as_tres_variaveis_do_google_existirem(
+    ambiente_valido: pytest.MonkeyPatch,
+) -> None:
+    # Arrange
+    ambiente_valido.setenv("GOOGLE_CLIENT_ID", "id-ficticio")
+    ambiente_valido.setenv("GOOGLE_CLIENT_SECRET", "segredo-ficticio")
+    ambiente_valido.setenv("GOOGLE_REDIRECT_URI", "http://localhost:8000/callback")
+
+    # Act
+    settings = load_settings()
+
+    # Assert
+    assert settings.google_drive_configured is True
+    assert settings.frontend_url.startswith("http")

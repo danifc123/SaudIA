@@ -26,11 +26,22 @@ class Settings(BaseSettings):
     job_poll_seconds: float = 2.0
     job_lock_seconds: int = 300
     job_backoff_seconds: int = 30
+    google_client_id: str | None = None
+    google_client_secret: str | None = None
+    google_redirect_uri: str | None = None
+    frontend_url: str = "http://localhost:5173"
 
     @property
     def is_production(self) -> bool:
         """Indica se a aplicação roda em produção (cookies Secure e segredos fortes)."""
         return self.environment == "production"
+
+    @property
+    def google_drive_configured(self) -> bool:
+        """Indica se as três variáveis do app OAuth do Google estão definidas."""
+        return bool(
+            self.google_client_id and self.google_client_secret and self.google_redirect_uri
+        )
 
     def weak_secrets(self) -> list[str]:
         """Lista os nomes dos segredos fracos: curtos demais ou com valor de exemplo."""

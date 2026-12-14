@@ -48,6 +48,13 @@ class PatientRepository:
         query = select(Patient).where(Patient.id == patient_id, Patient.owner_id == owner_id)
         return self._session.execute(query).scalar_one_or_none()
 
+    def list_active(self, owner_id: uuid.UUID) -> list[Patient]:
+        """Lista todos os pacientes ativos (não arquivados) do dono, em ordem estável."""
+        statement = select(Patient).where(
+            Patient.owner_id == owner_id, Patient.archived_at.is_(None)
+        )
+        return list(self._session.scalars(statement.order_by(Patient.id)))
+
     def list(
         self,
         owner_id: uuid.UUID,

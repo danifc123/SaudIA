@@ -1,7 +1,7 @@
 """Regras de negócio de pacientes. Sempre age em nome de um único profissional (o dono)."""
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping, Sequence
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -72,6 +72,17 @@ class PatientService:
             limit=limit,
             offset=offset,
         )
+
+    def active_by_name(self) -> Mapping[str, Sequence[Patient]]:
+        """Agrupa os pacientes ativos do dono pelo nome normalizado e em minúsculas.
+
+        Uma única consulta; serve a quem precisa casar muitos nomes (ex.: arquivos do Drive).
+        Homônimos ficam na mesma lista. Não há correspondência aproximada.
+        """
+        grouped: dict[str, list[Patient]] = {}
+        for patient in self._patients.list_active(self._owner_id):
+            grouped.setdefault(normalize_name(patient.name).lower(), []).append(patient)
+        return grouped
 
     # endregion
 

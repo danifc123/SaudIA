@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from sqlalchemy.orm import Session
 
 from app.modules.patients.repositories.patient_repository import PatientRepository
+from app.modules.patients.services.patient_service import PatientService
 from app.shared.rls import bind_current_user
 
 Criar = Callable[[Session], uuid.UUID]
@@ -74,3 +75,77 @@ def test_deveria_respeitar_limite_e_deslocamento(
 
     # Assert
     assert [p.name for p in pagina] == ["Paciente C", "Paciente D"]
+
+
+def _servico_com(
+    sessao: Session, criar_dono: Criar, pacientes: list[tuple[str, str | None]]
+) -> tuple[PatientService, uuid.UUID]:
+    dono = criar_dono(sessao)
+    bind_current_user(sessao, dono)
+    servico = PatientService(sessao, dono)
+    for nome, numero in pacientes:
+        servico.create(name=nome, identification_number=numero, birth_date=None)
+    return servico, dono
+
+
+def test_deveria_agrupar_o_paciente_pelo_nome_normalizado_e_em_minusculas(
+    sessao_da_aplicacao: Session, criar_dono: Criar
+) -> None:
+    # Arrange
+    servico, _ = _servico_com(sessao_da_aplicacao, criar_dono, [("Maria Exemplo", None)])
+
+    # Act
+    agrupados = servico.active_by_name()
+
+    # Assert
+    assert [p.name for p in agrupados["maria exemplo"]] == ["Maria Exemplo"]
+
+
+def test_deveria_agrupar_homonimos_ativos_na_mesma_lista_do_nome(
+    sessao_da_aplicacao: Session, criar_dono: Criar
+) -> None:
+    # Arrange
+    servico, _ = _servico_com(
+        sessao_da_aplicacao,
+        criar_dono,
+        [("Ana Fictícia", "0001"), ("Ana Fictícia", "0002")],
+    )
+
+    # Act
+    agrupados = servico.active_by_name()
+
+    # Assert
+    numeros = sorted(str(p.identification_number) for p in agrupados["ana fictícia"])
+    assert numeros == ["0001", "0002"]
+
+
+def test_deveria_ignorar_paciente_arquivado_ao_agrupar_por_nome(
+    sessao_da_aplicacao: Session, criar_dono: Criar
+) -> None:
+    # Arrange
+    servico, _ = _servico_com(
+        sessao_da_aplicacao, criar_dono, [("Maria Exemplo", None), ("João Teste", None)]
+    )
+    arquivado = servico.active_by_name()["joão teste"][0]
+    servico.archive(arquivado.id)
+
+    # Act
+    agrupados = servico.active_by_name()
+
+    # Assert
+    assert list(agrupados) == ["maria exemplo"]
+
+
+def test_deveria_nao_achar_paciente_de_outro_profissional(
+    sessao_da_aplicacao: Session, criar_dono: Criar
+) -> None:
+    # Arrange
+    _servico_com(sessao_da_aplicacao, criar_dono, [("Maria Exemplo", None)])
+    outro = criar_dono(sessao_da_aplicacao)
+    bind_current_user(sessao_da_aplicacao, outro)
+
+    # Act
+    agrupados = PatientService(sessao_da_aplicacao, outro).active_by_name()
+
+    # Assert
+    assert dict(agrupados) == {}
