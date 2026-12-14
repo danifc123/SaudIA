@@ -4,8 +4,8 @@
 
 <br>
 
-![Status](https://img.shields.io/badge/status-planejamento-F59E0B?style=for-the-badge)
-![Fase](https://img.shields.io/badge/fase%200-em%20verifica%C3%A7%C3%A3o-0F766E?style=for-the-badge)
+![Status](https://img.shields.io/badge/status-em%20desenvolvimento-F59E0B?style=for-the-badge)
+![Backend](https://img.shields.io/badge/backend-fases%200%20a%204%20parcial-0F766E?style=for-the-badge)
 ![Licença](https://img.shields.io/badge/licen%C3%A7a-propriet%C3%A1ria%20%C2%B7%20privado-0B2A3C?style=for-the-badge)
 ![LGPD](https://img.shields.io/badge/LGPD-privacy%20by%20design-2DD4BF?style=for-the-badge&labelColor=0B2A3C)
 
@@ -20,7 +20,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Honestidade de status.** O SaudIA está em **planejamento**. A **Fase 0** (a mudança `fundacao-do-projeto`: ambiente, esqueleto do backend e do frontend, CI) está **implementada e em verificação**, mas **não existe nenhuma funcionalidade de negócio**. Tudo que este README descreve como funcionalidade é **alvo de projeto**, não produto entregue. Os diagramas e animações são **ilustrações conceituais**, não capturas de tela. A API é privada.
+> **Honestidade de status.** O SaudIA está **em desenvolvimento**. O **backend** já implementa login com 2FA, gestão de contas, pacientes com isolamento por RLS, credencial de IA por profissional, fila de tarefas com worker, importação de modelos de laudo e conexão com o Google Drive (seis mudanças do OpenSpec arquivadas). **Ainda não existem** a geração do laudo, o editor, a exportação em PDF e Word, a pseudonimização, a auditoria (`compliance`) e as telas: o frontend é só uma página inicial. Os diagramas e animações são **ilustrações conceituais**, não capturas de tela. A API é privada. Detalhes e evidências: [`docs/`](docs/).
 
 ## Sumário
 
@@ -208,18 +208,24 @@ Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 
 ### Estado atual
 
+Baseado no código e nas mudanças arquivadas em `openspec/changes/archive/` (leitura do repositório em 2026-12-14). Os testes **não** foram reexecutados ao atualizar esta tabela.
+
 | Item | Status |
 |---|:-:|
 | Regras, arquitetura e escopo (`AGENTS.md`) | ✅ |
-| Configuração do OpenSpec | ✅ |
-| Backend: esqueleto FastAPI com `GET /health`, configuração, banco e Alembic (sem regras de negócio) | 🔎 |
+| Configuração do OpenSpec e 18 specs vigentes | ✅ |
+| Fundação: Docker Compose (`db`, `backend`, `worker`), `Makefile`, Alembic, CI escrito | ✅ |
+| `identity`: login, 2FA TOTP, refresh token, roles, gestão de contas e CLI | ✅ |
+| `patients` com RLS (Row-Level Security) | ✅ |
+| `shared/ai` (Anthropic, Gemini, OpenAI, compatível) e credencial de IA por profissional | ✅ |
+| Fila de tarefas em tabela e worker | ✅ |
+| `templates`: importação do PDF, revisão e confirmação do modelo | ✅ |
+| `integrations`: conexão com o Google Drive (somente leitura), índice de arquivos e associação a pacientes | ✅ |
 | Frontend: Vite, React e TypeScript, só a página inicial | 🔎 |
-| Docker Compose: PostgreSQL (porta 5433 no host) e backend (porta 8000) | 🔎 |
-| `make lint`, `make test` e `make migrate` funcionando localmente | 🔎 |
-| CI no GitHub Actions: workflow escrito, **nunca executou** (ainda não há repositório remoto) | 🔎 |
-| Todas as funcionalidades de negócio (login, pacientes, templates, Drive, IA, laudos) | 📝 |
-| RLS | 📝 |
-| Varredura de dependências e segredos no CI | 📝 |
+| `reports`: geração do rascunho, editor, exportação em PDF e Word | 📝 |
+| Pseudonimização antes da IA | 📝 |
+| `compliance` (auditoria, consentimento, exportação e exclusão) e `organizations` | 📝 |
+| Varredura de dependências e de segredos no CI | 📝 |
 
 ### Roadmap por fases
 
@@ -230,11 +236,11 @@ Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 
 | Fase | Entrega | Status |
 |:-:|---|:-:|
-| **0** | **Fundação**: estrutura do monorepo, Docker, `Makefile`, base do backend e frontend, CI (mudança `fundacao-do-projeto`) | 🔎 |
-| **1** | **`identity`**: login, JWT, 2FA e roles | 📝 |
-| **2** | **`patients` + RLS**: pacientes por profissional e isolamento no banco | 📝 |
-| **3** | **`shared/ai` + `templates`**: abstração do provedor, importação do PDF, campos fixos e variáveis | 📝 |
-| **4** | **`integrations` + `reports`**: Google Drive, geração, editor, revisão e exportação | 📝 |
+| **0** | **Fundação**: estrutura do monorepo, Docker, `Makefile`, base do backend e frontend, CI (`fundacao-do-projeto`) | ✅ |
+| **1** | **`identity`**: login, JWT, 2FA e roles (`identity-jwt-2fa`) | ✅ |
+| **2** | **`patients` + RLS**: pacientes por profissional e isolamento no banco (`patients-rls`) | ✅ |
+| **3** | **`shared/ai` + `templates`**: abstração do provedor, fila, importação do PDF, campos fixos e variáveis (`ai-foundation`, `templates-import`) | ✅ |
+| **4** | **`integrations` + `reports`**: Google Drive (`drive-integration`, ✅); geração, editor, revisão e exportação (📝) | 🔎 |
 
 > O detalhamento de cada fase será feito como mudanças do OpenSpec; este roadmap pode ser refinado ao longo do caminho.
 
@@ -243,7 +249,7 @@ Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 ## Instalação e comandos
 
 > [!NOTE]
-> **Fase 0 implementada e em verificação.** Existem `docker-compose.yml`, `Makefile`, o esqueleto do backend (apenas `GET /health`) e do frontend (página inicial). **Não há** funcionalidade de negócio, nem o serviço de frontend ou o worker no Compose. A API do SaudIA é **privada**: não há API pública.
+> Os comandos abaixo vêm do `Makefile`, do `docker-compose.yml` e do CI. **Não foram reexecutados** ao atualizar este README. O Compose sobe `db`, `backend` e `worker`; **não há** serviço de frontend nele. A API do SaudIA é **privada**: não há API pública. Referência dos endpoints: [`docs/api.md`](docs/api.md).
 
 ### Pré-requisitos
 
@@ -257,7 +263,7 @@ Legenda: ✅ Concluído · 🔎 Implementado, em verificação · 📝 Planejado
 
 ```bash
 cp .env.example .env     # ajuste os valores localmente; nao commite
-docker compose up        # sobe PostgreSQL (porta 5433 no host) e backend (porta 8000)
+docker compose up        # sobe PostgreSQL (porta 5433 no host), backend (porta 8000) e worker
 curl localhost:8000/health
 
 make migrate             # aplica as migracoes do banco (no contêiner do backend)
@@ -272,7 +278,9 @@ cd backend && python -m venv .venv && .venv/Scripts/pip install -e ".[dev]"   # 
 cd ../frontend && npm install
 ```
 
-### Estrutura de pastas alvo
+### Estrutura de pastas
+
+Estrutura real em [`docs/arquitetura.md`](docs/arquitetura.md). Abaixo, o alvo do `AGENTS.md`; hoje existem os módulos `identity`, `integrations`, `patients` e `templates`.
 
 ```text
 SaudIA/
@@ -294,7 +302,7 @@ SaudIA/
     └── src/features/        (uma pasta por funcionalidade)
 ```
 
-As pastas dos módulos serão criadas apenas quando forem necessárias.
+As pastas dos módulos são criadas apenas quando necessárias.
 
 <a id="desenvolvimento"></a>
 
@@ -337,12 +345,18 @@ Este é um projeto privado. As regras completas estão em [`AGENTS.md`](AGENTS.m
 | Escopo de permissão do Google Drive | Avaliar a verificação exigida pelo Google e escolher o mínimo necessário |
 | Editor interno | Escolher a biblioteca de texto rico e a forma de exportar Word e PDF mantendo o layout |
 | Termos de uso, contrato de tratamento de dados e consentimento | Consultar advogado especialista em LGPD antes de vender |
-| Repositório privado no GitHub | Criar e vincular ao projeto local |
 | Provedor de IA padrão | Sugestão: Claude, com a abstração pronta para outros |
 | Vínculo de registros entre profissionais da clínica | Só no futuro, com consentimento explícito do paciente |
 
-### Documentação visual
+### Documentação
 
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): ambiente, fluxo de trabalho, testes, convenções e Git.
+- [`docs/arquitetura.md`](docs/arquitetura.md): módulos, camadas, RLS, fila e o que ainda não existe.
+- [`docs/api.md`](docs/api.md): referência dos endpoints.
+- [`docs/modelo-de-dados.md`](docs/modelo-de-dados.md): tabelas, constraints e migrations.
+- [`docs/configuracao.md`](docs/configuracao.md): variáveis de ambiente.
+- [`docs/seguranca-e-privacidade.md`](docs/seguranca-e-privacidade.md): onde ficam os dados, o que sai do sistema e o que falta.
+- [`docs/adr/`](docs/adr/README.md): decisões de arquitetura.
 - [`docs/processo-do-sistema.md`](docs/processo-do-sistema.md): atores, etapas, módulos, fila e barreiras LGPD.
 - [`docs/assets/README.md`](docs/assets/README.md): design system (paleta, tipografia, ícones).
 
