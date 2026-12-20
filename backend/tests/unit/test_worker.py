@@ -120,3 +120,20 @@ def test_deveria_nao_registrar_a_sincronizacao_do_drive_sem_configuracao_do_goog
 
     # Assert
     assert registro.handler_for("drive.sync") is None
+
+
+def test_deveria_registrar_a_geracao_de_laudos_com_e_sem_o_google_configurado() -> None:
+    # Arrange
+    com_google = _config(
+        google_client_id="id-ficticio",
+        google_client_secret="segredo-ficticio",
+        google_redirect_uri="http://localhost/cb",
+    )
+
+    # Act
+    registro_com = worker.build_worker_registry(com_google)
+    registro_sem = worker.build_worker_registry(_config())
+
+    # Assert
+    assert registro_com.handler_for("report.generate") is not None
+    assert registro_sem.handler_for("report.generate") is not None  # falha com drive_not_connected

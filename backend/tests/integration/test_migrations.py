@@ -299,3 +299,59 @@ def test_deveria_reverter_a_migracao_0006_sem_deixar_as_tabelas_do_drive(
     tabelas = set(inspect(engine).get_table_names())
     assert not {"drive_connections", "drive_files"} & tabelas
     command.upgrade(config, "head")
+
+
+def test_deveria_criar_a_tabela_de_laudos_com_rls_forcada_indices_e_chaves_na_migracao_0007(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    with engine.connect() as conexao:
+        rls = conexao.execute(
+            text(
+                "SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE relname = 'reports'"
+            )
+        ).one()
+        politicas: list[str] = list(
+            conexao.execute(
+                text("SELECT policyname FROM pg_policies WHERE tablename = 'reports'")
+            ).scalars()
+        )
+        checks: list[str] = list(
+            conexao.execute(
+                text(
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
+                    " WHERE conrelid = 'reports'::regclass AND contype = 'c'"
+                )
+            ).scalars()
+        )
+    inspetor = inspect(engine)
+    indices = {i["name"]: tuple(i["column_names"]) for i in inspetor.get_indexes("reports")}
+    chaves = {
+        fk["referred_table"]: fk["options"].get("ondelete")
+        for fk in inspetor.get_foreign_keys("reports")
+    }
+
+    # Assert
+    assert tuple(rls) == (True, True)
+    assert politicas == ["reports_owner_isolation"]
+    assert indices["ix_reports_owner_patient"] == ("owner_id", "patient_id")
+    assert indices["ix_reports_owner_status"] == ("owner_id", "status")
+    assert chaves == {"users": "CASCADE", "patients": "CASCADE", "templates": "SET NULL"}
+    assert any("generating" in c and "approved" in c and "failed" in c for c in checks)
+
+
+def test_deveria_reverter_a_migracao_0007_sem_deixar_a_tabela_de_laudos(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    config = _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    command.downgrade(config, "0006")
+
+    # Assert
+    assert "reports" not in set(inspect(engine).get_table_names())
+    command.upgrade(config, "head")

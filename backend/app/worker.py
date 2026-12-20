@@ -10,6 +10,7 @@ from app.config import Settings
 from app.database import get_session_factory
 from app.dependencies import get_settings
 from app.modules.integrations.services.sync_job import register as register_drive_sync
+from app.modules.reports.services.generate_job import register as register_report_generation
 from app.modules.templates.services.import_job import register as register_template_import
 from app.shared.jobs.handlers import build_registry
 from app.shared.jobs.registry import JobRegistry
@@ -24,6 +25,9 @@ def build_worker_registry(settings: Settings) -> JobRegistry:
     register_template_import(
         registry, settings.encryption_key, allow_fake=not settings.is_production
     )
+    # Sem o Drive configurado a geração ainda é registrada e falha com `drive_not_connected`,
+    # em vez de deixar o laudo "gerando" para sempre sem executor.
+    register_report_generation(registry, settings)
     if settings.google_drive_configured:  # sem o app OAuth não há sincronização possível
         register_drive_sync(registry, settings)
     return registry

@@ -15,6 +15,7 @@ from app.modules.identity.routers.auth import router as auth_router
 from app.modules.identity.routers.users import router as users_router
 from app.modules.integrations.routers.google_drive import router as google_drive_router
 from app.modules.patients.routers.patients import router as patients_router
+from app.modules.reports.routers.reports import router as reports_router
 from app.modules.templates.routers.templates import router as templates_router
 from app.shared.jobs.router import router as jobs_router
 from app.shared.security_log import configure_security_logger
@@ -37,6 +38,7 @@ def create_app() -> FastAPI:
     app.include_router(users_router)
     app.include_router(google_drive_router)
     app.include_router(patients_router)
+    app.include_router(reports_router)
     app.include_router(templates_router)
     app.include_router(jobs_router)
 

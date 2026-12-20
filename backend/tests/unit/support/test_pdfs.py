@@ -1,0 +1,30 @@
+import pypdfium2 as pdfium
+
+from tests.support.pdfs import gerar_pdf_com_texto, gerar_pdf_escaneado
+
+
+def test_deveria_gerar_pdf_com_camada_de_texto_legivel_pelo_pdfium() -> None:
+    # Arrange
+    pdf = gerar_pdf_com_texto(["Avaliação fictícia (teste)\nSegunda linha", "Página dois"])
+
+    # Act
+    documento = pdfium.PdfDocument(pdf)
+    textos = [documento[i].get_textpage().get_text_range() for i in range(len(documento))]
+
+    # Assert
+    assert len(documento) == 2
+    assert "Avaliação fictícia (teste)" in textos[0] and "Segunda linha" in textos[0]
+    assert "Página dois" in textos[1]
+
+
+def test_deveria_gerar_pdf_escaneado_sem_texto_e_com_o_numero_de_paginas_pedido() -> None:
+    # Arrange
+    pdf = gerar_pdf_escaneado(paginas=3)
+
+    # Act
+    documento = pdfium.PdfDocument(pdf)
+    textos = [documento[i].get_textpage().get_text_range().strip() for i in range(len(documento))]
+
+    # Assert
+    assert len(documento) == 3
+    assert textos == ["", "", ""]

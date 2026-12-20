@@ -272,3 +272,22 @@ def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_do_drive_menos_o_cal
     # Assert
     assert any(r.path.startswith(prefixo) for r in _rotas(app))
     assert sem_contexto == []
+
+
+def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_laudos() -> None:
+    # Arrange
+    from app.modules.reports.routers.reports import get_report_service
+
+    app = create_app()
+
+    # Act
+    sem_contexto = [
+        rota.path
+        for rota in _rotas(app)
+        if rota.path.startswith("/api/v1/reports")
+        and get_report_service not in _dependencias(rota.dependant)
+    ]
+
+    # Assert
+    assert any(r.path.startswith("/api/v1/reports") for r in _rotas(app))
+    assert sem_contexto == []
