@@ -23,8 +23,8 @@ from app.modules.integrations.models.drive_file import (
 from app.modules.integrations.repositories.drive_file_repository import DriveFileRepository
 from app.modules.integrations.services.file_names import parse_file_name
 from app.modules.integrations.services.google_drive_client import DrivePdf
-from app.modules.patients.models import Patient
 from app.modules.patients.services.patient_service import (
+    PatientIdentity,
     PatientService,
     normalize_identification_number,
     normalize_name,
@@ -88,7 +88,7 @@ class DriveFileService:
         return ListingSummary(added, removed, identified, unidentified)
 
     def _associate_automatically(
-        self, file: DriveFile, patients: Mapping[str, Sequence[Patient]]
+        self, file: DriveFile, patients: Mapping[str, Sequence[PatientIdentity]]
     ) -> None:
         """Aplica a regra de nomes; sem uma correspondência única o arquivo fica sem paciente.
 

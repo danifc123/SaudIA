@@ -27,7 +27,7 @@ def test_deveria_desfazer_os_dados_da_sessao_da_aplicacao_ao_final_do_teste(
     )
 
 
-def test_nao_deveria_haver_resquicio_do_teste_anterior_no_banco(engine: Engine) -> None:
+def test_deveria_nao_haver_resquicio_do_teste_anterior_no_banco(engine: Engine) -> None:
     # Arrange / Act
     with engine.connect() as conexao:
         total: int = conexao.execute(

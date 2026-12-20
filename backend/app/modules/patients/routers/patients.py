@@ -9,8 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_clock, get_session
-from app.modules.identity.models import Role, User
-from app.modules.identity.services.authorization import require_roles
+from app.modules.identity.services.authorization import CurrentProfessional
 from app.modules.patients.repositories.patient_repository import DuplicatePatientError
 from app.modules.patients.schemas.patients import (
     PatientCreateRequest,
@@ -29,7 +28,7 @@ router = APIRouter(prefix="/api/v1/patients", tags=["patients"])
 
 
 def get_patient_service(
-    user: Annotated[User, Depends(require_roles(Role.PROFISSIONAL))],
+    user: CurrentProfessional,
     session: Annotated[Session, Depends(get_session)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> PatientService:

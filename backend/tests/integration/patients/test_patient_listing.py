@@ -98,7 +98,7 @@ def test_deveria_agrupar_o_paciente_pelo_nome_normalizado_e_em_minusculas(
     agrupados = servico.active_by_name()
 
     # Assert
-    assert [p.name for p in agrupados["maria exemplo"]] == ["Maria Exemplo"]
+    assert len(agrupados["maria exemplo"]) == 1
 
 
 def test_deveria_agrupar_homonimos_ativos_na_mesma_lista_do_nome(

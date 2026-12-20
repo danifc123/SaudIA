@@ -16,8 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.dependencies import get_clock, get_session, get_settings
-from app.modules.identity.models import Role, User
-from app.modules.identity.services.authorization import require_roles
+from app.modules.identity.services.authorization import CurrentProfessional
 from app.modules.integrations.models import DriveFile
 from app.modules.integrations.schemas.google_drive import (
     DRIVE_ID_PATTERN,
@@ -56,7 +55,6 @@ from app.shared.rls import bind_current_user
 
 router = APIRouter(prefix="/api/v1/integrations/google-drive", tags=["google-drive"])
 
-Professional = Annotated[User, Depends(require_roles(Role.PROFISSIONAL))]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
 
 
@@ -66,7 +64,7 @@ def get_drive_client() -> GoogleDriveClient | None:
 
 
 def get_drive_connection_service(
-    user: Professional,
+    user: CurrentProfessional,
     session: Annotated[Session, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
     client: Annotated[GoogleDriveClient | None, Depends(get_drive_client)],
@@ -78,7 +76,7 @@ def get_drive_connection_service(
 
 
 def get_drive_file_service(
-    user: Professional,
+    user: CurrentProfessional,
     session: Annotated[Session, Depends(get_session)],
     clock: Clock,
 ) -> DriveFileService:

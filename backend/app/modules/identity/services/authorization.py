@@ -76,3 +76,7 @@ def require_roles(*roles: Role) -> Callable[[User], User]:
         return user
 
     return verificar
+
+
+# Profissional logado: atalho para as rotas clínicas (exclui o admin), sem expor os models.
+CurrentProfessional = Annotated[User, Depends(require_roles(Role.PROFISSIONAL))]

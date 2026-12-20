@@ -20,9 +20,8 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings
 from app.dependencies import get_clock, get_session, get_settings
-from app.modules.identity.models import Role, User
 from app.modules.identity.services.ai_credential_service import AICredentialService
-from app.modules.identity.services.authorization import require_roles
+from app.modules.identity.services.authorization import CurrentProfessional
 from app.modules.templates.models.template import NAME_MAX_LENGTH
 from app.modules.templates.repositories.template_repository import DuplicateTemplateNameError
 from app.modules.templates.schemas.templates import (
@@ -56,7 +55,7 @@ _PDF_MESSAGES = {
 
 
 def get_template_service(
-    user: Annotated[User, Depends(require_roles(Role.PROFISSIONAL))],
+    user: CurrentProfessional,
     session: Annotated[Session, Depends(get_session)],
     settings: Annotated[Settings, Depends(get_settings)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],

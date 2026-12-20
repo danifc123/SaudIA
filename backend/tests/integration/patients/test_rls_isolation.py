@@ -142,7 +142,7 @@ def test_deveria_recusar_desligar_a_seguranca_por_linha(
     assert nomes in (["recusado pelo banco"], ["Paciente Fictício de A"])
 
 
-def test_controle_deveria_ver_todas_as_linhas_quando_a_conexao_for_de_superusuario(
+def test_deveria_ver_todas_as_linhas_no_controle_quando_a_conexao_for_de_superusuario(
     engine: Engine, esquema_migrado: None
 ) -> None:
     # Arrange

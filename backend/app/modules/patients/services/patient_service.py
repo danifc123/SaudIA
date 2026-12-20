@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from typing import Any
 
@@ -9,6 +10,14 @@ from sqlalchemy.orm import Session
 
 from app.modules.patients.models import Patient
 from app.modules.patients.repositories.patient_repository import PatientRepository
+
+
+@dataclass(frozen=True)
+class PatientIdentity:
+    """Identificação mínima de um paciente ativo, para quem precisa só casar nomes."""
+
+    id: uuid.UUID
+    identification_number: str | None
 
 
 class PatientNotFoundError(Exception):
@@ -73,15 +82,18 @@ class PatientService:
             offset=offset,
         )
 
-    def active_by_name(self) -> Mapping[str, Sequence[Patient]]:
+    def active_by_name(self) -> Mapping[str, Sequence[PatientIdentity]]:
         """Agrupa os pacientes ativos do dono pelo nome normalizado e em minúsculas.
 
         Uma única consulta; serve a quem precisa casar muitos nomes (ex.: arquivos do Drive).
         Homônimos ficam na mesma lista. Não há correspondência aproximada.
         """
-        grouped: dict[str, list[Patient]] = {}
+        grouped: dict[str, list[PatientIdentity]] = {}
         for patient in self._patients.list_active(self._owner_id):
-            grouped.setdefault(normalize_name(patient.name).lower(), []).append(patient)
+            key = normalize_name(patient.name).lower()
+            grouped.setdefault(key, []).append(
+                PatientIdentity(patient.id, patient.identification_number)
+            )
         return grouped
 
     # endregion
