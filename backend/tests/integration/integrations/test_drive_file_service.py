@@ -1,11 +1,12 @@
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 
 import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
+from app.modules.integrations.models import DriveFile
 from app.modules.integrations.services.drive_file_service import (
     DriveFileNotFoundError,
     DriveFileService,
@@ -31,6 +32,10 @@ def montar(sessao_da_aplicacao: Session) -> Montar:
         return DriveFileService(sessao_da_aplicacao, dono, pacientes), pacientes
 
     return criar
+
+
+def _todos(servico: DriveFileService) -> Sequence[DriveFile]:
+    return servico.list_files(identified=None, patient_id=None, limit=100, offset=0)
 
 
 def _situacoes(servico: DriveFileService) -> dict[str, tuple[bool, str | None]]:
@@ -204,3 +209,72 @@ def test_deveria_listar_com_filtros_de_situacao_e_de_paciente_mostrando_o_motivo
     # Assert
     assert [(f.drive_file_id, reason_for(f)) for f in nao_identificados] == [("2", "invalid_name")]
     assert [f.name for f in da_maria] == ["Maria Exemplo.pdf"]
+
+
+def _indexar(
+    servico: DriveFileService, pacientes: PatientService
+) -> tuple[dict[str, uuid.UUID], uuid.UUID]:
+    """Cria a paciente fictícia, indexa dois PDFs e devolve os ids por nome e o da paciente."""
+    paciente = pacientes.create("Maria Exemplo", None, None)
+    servico.apply_listing(
+        [
+            _pdf("1", "Maria Exemplo.pdf"),
+            _pdf("2", "Sem Dono Conhecido.pdf"),
+        ]
+    )
+    arquivos = _todos(servico)
+    return {arquivo.name: arquivo.id for arquivo in arquivos}, paciente.id
+
+
+def test_deveria_devolver_id_nome_e_tamanho_dos_arquivos_do_paciente_na_ordem_pedida(
+    montar: Montar, criar_dono: CriarDono
+) -> None:
+    # Arrange
+    servico, pacientes = montar(criar_dono())
+    paciente = pacientes.create("Maria Exemplo", None, None)
+    servico.apply_listing([_pdf("1", "Maria Exemplo.pdf"), _pdf("2", "maria exemplo - 0.pdf")])
+    ids = {f.name: f.id for f in _todos(servico)}
+    for arquivo_id in ids.values():
+        servico.associate(arquivo_id, paciente.id)
+    pedido = [ids["maria exemplo - 0.pdf"], ids["Maria Exemplo.pdf"]]
+
+    # Act
+    resultado = servico.files_of_patient(paciente.id, pedido)
+
+    # Assert
+    assert [(a.id, a.name, a.size_bytes) for a in resultado] == [
+        (pedido[0], "maria exemplo - 0.pdf", 1000),
+        (pedido[1], "Maria Exemplo.pdf", 1000),
+    ]
+
+
+def test_deveria_recusar_arquivo_nao_associado_ou_de_outro_paciente_ou_inexistente(
+    montar: Montar, criar_dono: CriarDono
+) -> None:
+    # Arrange
+    servico, pacientes = montar(criar_dono())
+    ids, paciente_id = _indexar(servico, pacientes)
+    outra = pacientes.create("Outra Pessoa", None, None)
+
+    # Act / Assert
+    with pytest.raises(DriveFileNotFoundError):
+        servico.files_of_patient(paciente_id, [ids["Sem Dono Conhecido.pdf"]])
+    with pytest.raises(DriveFileNotFoundError):
+        servico.files_of_patient(outra.id, [ids["Maria Exemplo.pdf"]])
+    with pytest.raises(DriveFileNotFoundError):
+        servico.files_of_patient(paciente_id, [uuid.uuid4()])
+
+
+def test_deveria_tratar_arquivo_de_outro_dono_como_inexistente(
+    montar: Montar, criar_dono: CriarDono
+) -> None:
+    # Arrange
+    dono_a, dono_b = criar_dono(), criar_dono()
+    servico_a, pacientes_a = montar(dono_a)
+    ids, _ = _indexar(servico_a, pacientes_a)
+    servico_b, pacientes_b = montar(dono_b)
+    paciente_b = pacientes_b.create("Maria Exemplo", None, None)
+
+    # Act / Assert
+    with pytest.raises(DriveFileNotFoundError):
+        servico_b.files_of_patient(paciente_b.id, [ids["Maria Exemplo.pdf"]])

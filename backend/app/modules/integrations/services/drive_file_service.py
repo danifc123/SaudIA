@@ -45,6 +45,15 @@ class ListingSummary:
     unidentified: int
 
 
+@dataclass(frozen=True)
+class PatientFile:
+    """Arquivo indexado já confirmado como do paciente, na visão de outros módulos."""
+
+    id: uuid.UUID
+    name: str
+    size_bytes: int | None
+
+
 def reason_for(file: DriveFile) -> str | None:
     """Retorna o motivo de um arquivo não identificado; None se ele tem paciente.
 
@@ -129,6 +138,19 @@ class DriveFileService:
             limit=limit,
             offset=offset,
         )
+
+    def files_of_patient(
+        self, patient_id: uuid.UUID, file_ids: Sequence[uuid.UUID]
+    ) -> list[PatientFile]:
+        """Retorna id, nome e tamanho dos arquivos pedidos, na ordem pedida.
+
+        Todos precisam ser do dono e estar associados a este paciente. Levanta
+        DriveFileNotFoundError para qualquer um que não atenda, sem distinguir o motivo.
+        """
+        files = [self._get(file_id) for file_id in dict.fromkeys(file_ids)]
+        if any(file.patient_id != patient_id for file in files):
+            raise DriveFileNotFoundError
+        return [PatientFile(file.id, file.name, file.size_bytes) for file in files]
 
     def associate(self, file_id: uuid.UUID, patient_id: uuid.UUID) -> DriveFile:
         """Liga o arquivo a um paciente do dono (decisão manual). Retorna o arquivo.

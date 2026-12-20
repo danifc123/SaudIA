@@ -1,4 +1,6 @@
-"""Cliente HTTP do Google (OAuth e Drive, somente leitura). Nunca baixa o conteúdo dos arquivos.
+"""Cliente HTTP do Google (OAuth e Drive, somente leitura).
+
+A listagem traz só metadados; o conteúdo só é baixado por `download`, com limite de tamanho.
 
 Erros viram `DriveError` com `code` padronizado e `retryable`; o corpo das respostas do Google
 (que pode conter tokens ou nomes) nunca entra em mensagem de erro nem em log.
@@ -51,6 +53,12 @@ class DriveFolderTooLargeError(DriveError):
     """A pasta tem mais PDFs do que o limite suportado."""
 
     code = "drive_folder_too_large"
+
+
+class DriveFileTooLargeError(DriveError):
+    """O arquivo passa do tamanho máximo permitido para leitura."""
+
+    code = "drive_file_too_large"
 
 
 class DriveRateLimitError(DriveError):
@@ -235,6 +243,26 @@ class GoogleDriveClient:
                 return files
             params = {**params, "pageToken": str(token)}
 
+    def download(self, access_token: str, drive_file_id: str, *, max_bytes: int) -> bytes:
+        """Baixa o conteúdo do arquivo em fluxo, sem nunca passar de `max_bytes`.
+
+        Levanta DriveFileTooLargeError ao exceder o limite (pelo tamanho anunciado ou durante o
+        fluxo) e os demais DriveError conforme a resposta do Google.
+        """
+        try:
+            with self._http.stream(
+                "GET",
+                f"{FILES_URL}/{drive_file_id}",
+                params={"alt": "media", "supportsAllDrives": "true"},
+                headers={"Authorization": f"Bearer {access_token}"},
+            ) as response:
+                if not response.is_success:
+                    response.read()
+                    raise _error_for(response)
+                return _read_limited(response, max_bytes)
+        except httpx.HTTPError:
+            raise DriveUnavailableError from None
+
     # endregion
 
     # region Transporte
@@ -276,6 +304,19 @@ def _json(response: httpx.Response) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise DriveUnavailableError
     return data
+
+
+def _read_limited(response: httpx.Response, max_bytes: int) -> bytes:
+    """Lê o corpo aos pedaços e para ao passar do limite, sem carregar o excedente."""
+    announced = response.headers.get("content-length", "")
+    if announced.isdigit() and int(announced) > max_bytes:
+        raise DriveFileTooLargeError
+    content = bytearray()
+    for chunk in response.iter_bytes():
+        content.extend(chunk)
+        if len(content) > max_bytes:
+            raise DriveFileTooLargeError
+    return bytes(content)
 
 
 def _error_for(response: httpx.Response) -> DriveError:

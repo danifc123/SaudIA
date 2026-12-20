@@ -22,9 +22,11 @@ from app.modules.integrations.repositories.drive_connection_repository import (
     DriveConnectionRepository,
 )
 from app.modules.integrations.repositories.drive_file_repository import DriveFileRepository
+from app.modules.integrations.services.drive_file_service import DriveFileNotFoundError
 from app.modules.integrations.services.google_drive_client import (
     DriveAuthRevokedError,
     DriveError,
+    DriveFileTooLargeError,
     DriveFolder,
     DriveFolderNotFoundError,
     GoogleDriveClient,
@@ -40,6 +42,17 @@ from app.shared.crypto import decrypt, encrypt
 from app.shared.jobs.service import JobNotFoundError, JobService
 from app.shared.rls import bind_current_user
 from app.shared.security import hash_token
+
+# Superfície pública para outros módulos: erros e cliente do Drive, sem importar os internos.
+__all__ = [
+    "DriveConnectionService",
+    "DriveError",
+    "DriveFileTooLargeError",
+    "DriveFolderNotFoundError",
+    "DriveNotConfiguredError",
+    "GoogleDriveClient",
+    "NotConnectedError",
+]
 
 SYNC_JOB = "drive.sync"
 SYNC_MAX_ATTEMPTS = 3
@@ -207,6 +220,26 @@ class DriveConnectionService:
         self._session.commit()
         return connection
 
+    def read_file(self, file_id: uuid.UUID, *, max_bytes: int) -> bytes:
+        """Baixa o conteúdo de um arquivo do índice do dono. Nada é gravado nem registrado.
+
+        Confere o dono e o tamanho do índice antes de qualquer chamada ao Google. Levanta
+        DriveFileNotFoundError (inexistente ou de outro dono), DriveFileTooLargeError,
+        NotConnectedError (inclusive quando o Google recusa o token) ou outro DriveError.
+        """
+        file = self._files.get(self._owner_id, file_id)
+        if file is None:
+            raise DriveFileNotFoundError
+        if file.size_bytes is not None and file.size_bytes > max_bytes:
+            raise DriveFileTooLargeError
+        connection = self._require_connected()
+        access = self._access_token(connection)
+        try:
+            return self._google().download(access, file.drive_file_id, max_bytes=max_bytes)
+        except DriveAuthRevokedError as erro:
+            self._mark_needs_reconnect(connection, erro)
+            raise NotConnectedError from None
+
     # endregion
 
     # region Sincronização e desconexão
@@ -264,10 +297,14 @@ class DriveConnectionService:
         try:
             return self._google().refresh_access_token(refresh)
         except DriveAuthRevokedError as erro:
-            connection.status = NEEDS_RECONNECT
-            connection.last_error_code = erro.code
-            self._session.commit()
+            self._mark_needs_reconnect(connection, erro)
             raise NotConnectedError from None
+
+    def _mark_needs_reconnect(self, connection: DriveConnection, error: DriveError) -> None:
+        """Marca a conexão como "precisa reconectar" guardando só o código do erro."""
+        connection.status = NEEDS_RECONNECT
+        connection.last_error_code = error.code
+        self._session.commit()
 
     def _revoke(self, connection: DriveConnection) -> None:
         """Pede a revogação ao Google; qualquer falha só gera log com o código."""

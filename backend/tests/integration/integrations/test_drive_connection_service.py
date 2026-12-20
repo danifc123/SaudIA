@@ -1,3 +1,4 @@
+import logging
 import uuid
 from collections.abc import Callable
 from urllib.parse import parse_qs, urlparse
@@ -8,7 +9,7 @@ from sqlalchemy import event, text
 from sqlalchemy.orm import Session
 
 from app.config import Settings
-from app.modules.integrations.models import DriveConnection
+from app.modules.integrations.models import DriveConnection, DriveFile
 from app.modules.integrations.services.drive_connection_service import (
     DriveConnectionService,
     DriveNotConfiguredError,
@@ -17,7 +18,9 @@ from app.modules.integrations.services.drive_connection_service import (
     NotConnectedError,
     SyncInProgressError,
 )
+from app.modules.integrations.services.drive_file_service import DriveFileNotFoundError
 from app.modules.integrations.services.google_drive_client import (
+    DriveFileTooLargeError,
     GoogleDriveClient,
     GoogleOAuthConfig,
 )
@@ -355,3 +358,119 @@ def test_deveria_recusar_sincronizacao_sem_conexao_ou_sem_pasta(
         sem_conexao.request_sync()
     with pytest.raises(NoFolderError):
         com_conexao.request_sync()
+
+
+def _indexar_arquivo(
+    sessao: Session, dono: uuid.UUID, *, tamanho: int | None = 100, nome: str = "Arquivo.pdf"
+) -> uuid.UUID:
+    """Insere um arquivo fictício no índice do dono e devolve o id interno."""
+    arquivo = DriveFile(
+        owner_id=dono, drive_file_id="drive-1", name=nome, size_bytes=tamanho, patient_id=None
+    )
+    sessao.add(arquivo)
+    sessao.flush()
+    return arquivo.id
+
+
+def test_deveria_ler_o_arquivo_do_indice_baixando_so_o_conteudo_pedido(
+    sessao_da_aplicacao: Session,
+    montar: Callable[..., tuple[DriveConnectionService, uuid.UUID, Google]],
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    dono = criar_dono()
+    servico, google = _conectar(montar, dono)
+    arquivo_id = _indexar_arquivo(sessao_da_aplicacao, dono)
+    google.respostas += [_ok({"access_token": "acesso-novo"}), httpx.Response(200, content=b"%PDF")]
+
+    # Act
+    conteudo = servico.read_file(arquivo_id, max_bytes=1000)
+
+    # Assert
+    download = google.pedidos[-1]
+    assert conteudo == b"%PDF"
+    assert download.url.path.endswith("/files/drive-1")
+    assert download.headers["authorization"] == "Bearer acesso-novo"
+
+
+def test_deveria_recusar_arquivo_de_outro_dono_sem_chamar_o_google(
+    sessao_da_aplicacao: Session,
+    montar: Callable[..., tuple[DriveConnectionService, uuid.UUID, Google]],
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    dono, outro = criar_dono(), criar_dono()
+    _conectar(montar, dono)
+    arquivo_id = _indexar_arquivo(sessao_da_aplicacao, dono)
+    servico_outro, _, google_outro = montar(outro)
+
+    # Act
+    with pytest.raises(DriveFileNotFoundError):
+        servico_outro.read_file(arquivo_id, max_bytes=1000)
+
+    # Assert
+    assert google_outro.pedidos == []
+
+
+def test_deveria_recusar_pelo_tamanho_do_indice_antes_de_qualquer_chamada_ao_google(
+    sessao_da_aplicacao: Session,
+    montar: Callable[..., tuple[DriveConnectionService, uuid.UUID, Google]],
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    dono = criar_dono()
+    servico, google = _conectar(montar, dono)
+    arquivo_id = _indexar_arquivo(sessao_da_aplicacao, dono, tamanho=5000)
+    pedidos_antes = len(google.pedidos)
+
+    # Act
+    with pytest.raises(DriveFileTooLargeError):
+        servico.read_file(arquivo_id, max_bytes=1000)
+
+    # Assert
+    assert len(google.pedidos) == pedidos_antes
+
+
+def test_deveria_marcar_precisa_reconectar_quando_o_google_recusar_o_token_na_leitura(
+    sessao_da_aplicacao: Session,
+    montar: Callable[..., tuple[DriveConnectionService, uuid.UUID, Google]],
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    dono = criar_dono()
+    servico, google = _conectar(montar, dono)
+    arquivo_id = _indexar_arquivo(sessao_da_aplicacao, dono)
+    google.respostas += [_ok({"access_token": "acesso-novo"}), httpx.Response(401)]
+
+    # Act
+    with pytest.raises(NotConnectedError):
+        servico.read_file(arquivo_id, max_bytes=1000)
+
+    # Assert
+    conexao = sessao_da_aplicacao.query(DriveConnection).one()
+    assert conexao.status == "needs_reconnect"
+
+
+def test_deveria_ler_o_arquivo_sem_gravar_conteudo_nem_nome_no_log_ou_no_banco(
+    sessao_da_aplicacao: Session,
+    montar: Callable[..., tuple[DriveConnectionService, uuid.UUID, Google]],
+    criar_dono: CriarDono,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    # Arrange
+    dono = criar_dono()
+    servico, google = _conectar(montar, dono)
+    arquivo_id = _indexar_arquivo(sessao_da_aplicacao, dono, nome="Nome Reconhecivel.pdf")
+    google.respostas += [
+        _ok({"access_token": "acesso-reconhecivel"}),
+        httpx.Response(200, content=b"%PDF conteudo-reconhecivel"),
+    ]
+
+    # Act
+    with caplog.at_level(logging.DEBUG):
+        servico.read_file(arquivo_id, max_bytes=1000)
+
+    # Assert
+    registrado = " ".join(r.getMessage() for r in caplog.records)
+    for sensivel in ("Nome Reconhecivel", "conteudo-reconhecivel", "acesso-reconhecivel"):
+        assert sensivel not in registrado

@@ -1,4 +1,5 @@
 import json
+from collections.abc import Iterator
 from urllib.parse import parse_qs, urlparse
 
 import httpx
@@ -8,6 +9,7 @@ from app.modules.integrations.services.google_drive_client import (
     DRIVE_SCOPE,
     DriveAuthRevokedError,
     DriveError,
+    DriveFileTooLargeError,
     DriveFolderNotFoundError,
     DriveFolderTooLargeError,
     DriveRateLimitError,
@@ -270,3 +272,69 @@ def test_deveria_serializar_a_cadeia_de_erros_sem_conteudo_do_corpo() -> None:
 
     # Assert
     assert TOKEN_RECONHECIVEL not in repr(erro.value) and TOKEN_RECONHECIVEL not in str(erro.value)
+
+
+def test_deveria_baixar_o_arquivo_com_alt_media_e_token_no_cabecalho() -> None:
+    # Arrange
+    google = Google(httpx.Response(200, content=b"%PDF-conteudo-ficticio"))
+
+    # Act
+    conteudo = google.cliente().download("acesso-ficticio", "arquivo-1", max_bytes=1000)
+
+    # Assert
+    pedido = google.pedidos[0]
+    assert conteudo == b"%PDF-conteudo-ficticio"
+    assert pedido.url.path.endswith("/files/arquivo-1")
+    assert parse_qs(pedido.url.query.decode())["alt"] == ["media"]
+    assert pedido.headers["authorization"] == "Bearer acesso-ficticio"
+
+
+def test_deveria_recusar_download_acima_do_limite_pelo_tamanho_anunciado() -> None:
+    # Arrange
+    google = Google(httpx.Response(200, content=b"x" * 50, headers={"content-length": "50"}))
+
+    # Act
+    with pytest.raises(DriveFileTooLargeError) as erro:
+        google.cliente().download("acesso", "arquivo-1", max_bytes=10)
+
+    # Assert
+    assert (erro.value.code, erro.value.retryable) == ("drive_file_too_large", False)
+
+
+def test_deveria_interromper_o_fluxo_quando_o_corpo_passa_do_limite_sem_tamanho_anunciado() -> None:
+    # Arrange
+    def corpo() -> Iterator[bytes]:
+        yield b"x" * 6
+        yield b"x" * 6
+        raise AssertionError("o fluxo devia ter sido interrompido")
+
+    google = Google(httpx.Response(200, content=corpo()))
+
+    # Act e Assert
+    with pytest.raises(DriveFileTooLargeError):
+        google.cliente().download("acesso", "arquivo-1", max_bytes=10)
+
+
+@pytest.mark.parametrize(
+    ("status", "tipo", "codigo", "repetivel"),
+    [
+        (401, DriveAuthRevokedError, "drive_authorization_revoked", False),
+        (403, DriveFolderNotFoundError, "drive_folder_not_found", False),
+        (404, DriveFolderNotFoundError, "drive_folder_not_found", False),
+        (429, DriveRateLimitError, "drive_rate_limit", True),
+        (503, DriveUnavailableError, "drive_unavailable", True),
+    ],
+)
+def test_deveria_mapear_erros_do_download_sem_vazar_token_nem_corpo(
+    status: int, tipo: type[DriveError], codigo: str, repetivel: bool
+) -> None:
+    # Arrange
+    google = Google(httpx.Response(status, text=TOKEN_RECONHECIVEL))
+
+    # Act
+    with pytest.raises(tipo) as erro:
+        google.cliente().download(TOKEN_RECONHECIVEL, "arquivo-1", max_bytes=1000)
+
+    # Assert
+    assert (erro.value.code, erro.value.retryable) == (codigo, repetivel)
+    assert TOKEN_RECONHECIVEL not in str(erro.value) and TOKEN_RECONHECIVEL not in repr(erro.value)
