@@ -295,3 +295,51 @@ def test_deveria_tratar_modelo_de_outro_profissional_como_inexistente_em_todas_a
         with pytest.raises(TemplateNotFoundError):
             operacao()
     assert de_outro.list_templates(status=None, limit=50, offset=0) == []
+
+
+def test_deveria_devolver_nome_e_estrutura_validada_do_modelo_confirmado(
+    em_revisao: Callable[[], tuple[TemplateService, Template]],
+) -> None:
+    # Arrange
+    servico, modelo = em_revisao()
+    servico.confirm(modelo.id)
+
+    # Act
+    confirmado = servico.confirmed_structure(modelo.id)
+
+    # Assert
+    assert confirmado.name == "Avaliação"
+    assert [campo.id for campo in confirmado.structure.fields] == ["avaliacao"]
+
+
+@pytest.mark.parametrize("estado", ["importing", "review", "failed"])
+def test_deveria_recusar_estrutura_de_modelo_que_nao_esta_confirmado(
+    em_revisao: Callable[[], tuple[TemplateService, Template]],
+    sessao_da_aplicacao: Session,
+    estado: str,
+) -> None:
+    # Arrange
+    servico, modelo = em_revisao()
+    modelo.status = estado
+    sessao_da_aplicacao.flush()
+
+    # Act / Assert
+    with pytest.raises(InvalidStateError):
+        servico.confirmed_structure(modelo.id)
+
+
+def test_deveria_tratar_modelo_inexistente_ou_de_outro_dono_como_nao_encontrado(
+    em_revisao: Callable[[], tuple[TemplateService, Template]],
+    fabrica: Fabrica,
+    criar_dono: CriarDono,
+) -> None:
+    # Arrange
+    dono, modelo = em_revisao()
+    dono.confirm(modelo.id)
+    de_outro = fabrica(criar_dono())
+
+    # Act / Assert
+    with pytest.raises(TemplateNotFoundError):
+        de_outro.confirmed_structure(modelo.id)
+    with pytest.raises(TemplateNotFoundError):
+        dono.confirmed_structure(uuid.uuid4())

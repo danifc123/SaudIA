@@ -7,6 +7,7 @@ reimportar volta a importing. Só `confirmed` fica apto a gerar laudos.
 import logging
 import uuid
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any
 
@@ -61,6 +62,14 @@ def normalize_name(name: str) -> str:
     return normalized
 
 
+@dataclass(frozen=True)
+class ConfirmedTemplate:
+    """Nome e estrutura validada de um modelo confirmado, para quem gera laudos."""
+
+    name: str
+    structure: TemplateStructure
+
+
 class TemplateService:
     """Casos de uso de modelos de um profissional."""
 
@@ -101,6 +110,17 @@ class TemplateService:
         return self._templates.list_by_owner(
             self._owner_id, status=status, limit=limit, offset=offset
         )
+
+    def confirmed_structure(self, template_id: uuid.UUID) -> ConfirmedTemplate:
+        """Retorna nome e estrutura do modelo confirmado.
+
+        Levanta TemplateNotFoundError (inexistente ou de outro dono) e InvalidStateError
+        (modelo ainda não confirmado).
+        """
+        template = self.get(template_id)
+        if template.status != CONFIRMED or template.content is None:
+            raise InvalidStateError
+        return ConfirmedTemplate(template.name, self._validate(template.content))
 
     def original(self, template_id: uuid.UUID) -> bytes:
         """Retorna o PDF original descriptografado. Levanta OriginalNotFoundError."""
