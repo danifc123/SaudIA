@@ -33,12 +33,17 @@ O sistema SHALL criar um laudo somente a partir de um modelo **confirmado** do p
 - **THEN** a resposta é 409 pedindo para cadastrar a credencial, e nada é criado
 
 ### Requirement: Só texto, com limites e motivo de exclusão
-O sistema SHALL ler dos arquivos confirmados apenas o **texto**, em memória, e SHALL excluir da geração, registrando o motivo no laudo, o arquivo que: não tem texto (escaneado), não pode ser lido, passa de 10 MB ou 20 páginas, não existe mais no Drive ou no índice, ou ultrapassaria o limite de 120 mil caracteres de texto no total (o texto é incluído arquivo a arquivo, na ordem confirmada, sem cortar um arquivo ao meio). O conteúdo baixado SHALL NOT ser gravado em banco, disco ou log.
+O sistema SHALL ler dos arquivos confirmados apenas o **texto**, em memória, e SHALL excluir da geração, registrando o motivo no laudo, o arquivo sem texto, ilegível, acima de 10 MB ou 20 páginas, ausente do Drive ou do índice, recusado em definitivo pelo Drive, ou que ultrapasse 120 mil caracteres no total (arquivo a arquivo, na ordem confirmada, sem cortar um ao meio). O conteúdo baixado SHALL NOT ser gravado em banco, disco ou log.
 
 #### Scenario: PDF escaneado
 - **GIVEN** dois arquivos confirmados, um com texto e outro só com imagem
 - **WHEN** a tarefa roda
 - **THEN** o laudo é gerado só com o primeiro, e o segundo fica registrado como não usado com o motivo "sem texto"
+
+#### Scenario: Arquivo recusado pelo Drive
+- **GIVEN** dois arquivos confirmados e o Drive recusando em caráter permanente só o primeiro
+- **WHEN** a tarefa roda
+- **THEN** o laudo é gerado com o segundo, e o primeiro fica registrado como não usado com o motivo "indisponível"
 
 #### Scenario: Nenhum arquivo utilizável
 - **GIVEN** que todos os arquivos confirmados são excluídos pelos limites ou por falta de texto
@@ -94,7 +99,7 @@ O sistema SHALL aceitar da IA apenas um objeto com valores para campos variávei
 - **THEN** a tarefa é repetida enquanto houver tentativas e, na última, o laudo fica "falho" com o código `ai_invalid_response`
 
 ### Requirement: Falhas padronizadas da geração
-O sistema SHALL registrar no laudo uma falha com código padronizado (sem mensagem livre da IA ou do Google), SHALL repetir pela fila os erros temporários (limite de uso, indisponibilidade da IA ou do Drive) e SHALL encerrar com o código os erros permanentes, como credencial ausente (`credential_missing`), chave recusada, Drive desconectado ou autorização revogada (`drive_not_connected`).
+O sistema SHALL registrar no laudo uma falha com código padronizado (sem mensagem livre da IA ou do Google), SHALL repetir pela fila os erros temporários (limite de uso, indisponibilidade da IA ou do Drive) e SHALL encerrar com o código os erros permanentes, como credencial ausente (`credential_missing`), paciente indisponível (`patient_not_found`), chave recusada, Drive desconectado ou autorização revogada (`drive_not_connected`).
 
 #### Scenario: Erro temporário
 - **WHEN** a IA ou o Drive responde com limite de uso ou indisponibilidade e ainda há tentativas

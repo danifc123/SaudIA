@@ -41,7 +41,12 @@ O sistema SHALL restaurar, nos valores devolvidos pela IA, apenas os códigos qu
 - **THEN** o código é mantido como está, sem inventar um valor
 
 ### Requirement: Falha fechada
-O sistema SHALL abortar o envio à IA quando, depois da troca, o nome completo do paciente ou o número de identificação ainda aparecer no texto, e SHALL NOT enviar parte do texto nesse caso.
+O sistema SHALL abortar o envio à IA quando, depois da troca, o nome do paciente (inteiro ou em parte, ignorando partículas e palavras de menos de 3 letras), o número de identificação ou a data de nascimento ainda aparecer no texto, e SHALL NOT enviar parte do texto nesse caso.
+
+#### Scenario: Parte do nome ou nascimento que sobra
+- **GIVEN** um texto em que só o sobrenome do paciente, ou a data de nascimento num formato por extenso, escapa da troca
+- **WHEN** a verificação final detecta o valor no resultado
+- **THEN** o envio é abortado e nada é enviado ao provedor
 
 #### Scenario: Identificador que sobra
 - **GIVEN** um texto em que o nome do paciente aparece quebrado por uma formatação que a troca não reconhece
