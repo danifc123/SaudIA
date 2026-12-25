@@ -25,9 +25,14 @@ O sistema SHALL conduzir o login pelas etapas que o backend indicar após a senh
 - **THEN** a tela passa à troca da senha e, depois dela, ao cadastro do 2FA
 
 #### Scenario: Token temporário expirado
-- **GIVEN** uma etapa do login em andamento
+- **GIVEN** uma etapa do login sem código (troca de senha ou início do cadastro do 2FA)
 - **WHEN** o backend responde 401 por token temporário expirado ou inválido
 - **THEN** a tela volta ao login com a mensagem de que o acesso deve ser reiniciado
+
+#### Scenario: Voltar ao login com requisição em andamento
+- **GIVEN** uma etapa com requisição em andamento
+- **WHEN** o usuário volta ao login e a resposta chega depois
+- **THEN** a resposta é descartada: nenhuma sessão é aberta e a tela continua no login
 
 ### Requirement: Troca obrigatória da senha
 O sistema SHALL pedir a nova senha com confirmação, SHALL impedir o envio se as duas não forem iguais, SHALL exibir o motivo quando o backend recusar a senha por ser fraca (422), e SHALL NOT guardar nem registrar a senha.
@@ -74,8 +79,12 @@ O sistema SHALL pedir o código do aplicativo (6 dígitos) e SHALL oferecer a al
 - **WHEN** o usuário escolhe usar um código de recuperação e informa um válido
 - **THEN** a sessão é aberta
 
-#### Scenario: Muitas tentativas
-- **WHEN** o backend responde 429 por excesso de tentativas
+#### Scenario: Código recusado
+- **WHEN** o backend responde 401 ao código informado
+- **THEN** a tela mostra "Código inválido", mantém a etapa e oferece "Voltar ao login" (o backend não distingue código errado de token temporário expirado, e o bloqueio por tentativas também volta como 401)
+
+#### Scenario: Excesso de tentativas sinalizado com 429
+- **WHEN** o backend passar a responder 429 por excesso de tentativas
 - **THEN** a tela informa que o acesso foi bloqueado por um tempo e não reenvia sozinha
 
 ### Requirement: Sessão só em memória e renovação
@@ -100,9 +109,18 @@ O sistema SHALL manter o access token apenas em memória, SHALL NOT gravá-lo em
 - **WHEN** o token é renovado
 - **THEN** só uma chamada de refresh é feita e todas as requisições são repetidas com o novo token
 
-#### Scenario: Renovação falha
-- **WHEN** o refresh responde 401
+#### Scenario: Renovação recusada
+- **WHEN** o refresh responde 401 ou 403
 - **THEN** a sessão é encerrada e o usuário volta ao login
+
+#### Scenario: Renovação indisponível
+- **WHEN** o refresh falha por rede fora do ar ou erro 5xx
+- **THEN** a sessão em memória é mantida e a requisição original falha com o erro que recebeu
+
+#### Scenario: Logout durante a renovação
+- **GIVEN** uma renovação em andamento
+- **WHEN** o usuário sai e a resposta da renovação chega depois
+- **THEN** a resposta é ignorada e a sessão continua encerrada
 
 #### Scenario: Nada em armazenamento do navegador
 - **WHEN** o usuário conclui o login
@@ -133,7 +151,7 @@ O sistema SHALL liberar as rotas autenticadas só com sessão ativa, SHALL ler o
 - **THEN** a tela mostra "acesso negado" e nada da área do admin é carregado
 
 #### Scenario: Backend nega
-- **WHEN** o backend responde 403 a uma requisição
+- **WHEN** uma rota falha porque o backend respondeu 403 (erro lançado pelo carregamento ou ação da rota)
 - **THEN** a interface mostra "acesso negado" e não tenta de novo
 
 ### Requirement: Nada sensível no navegador ou no console

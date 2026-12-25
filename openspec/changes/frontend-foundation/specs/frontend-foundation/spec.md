@@ -29,7 +29,7 @@ O sistema SHALL chamar o backend por caminhos relativos iniciados em `/api`, e o
 - **THEN** não há URL absoluta do backend nem segredo embutido
 
 ### Requirement: Rotas por funcionalidade
-O sistema SHALL organizar a navegação com um roteador, SHALL declarar as rotas de cada funcionalidade dentro da própria pasta em `src/features/`, e SHALL exibir uma página de "não encontrado" em pt-BR para caminho desconhecido.
+O sistema SHALL organizar a navegação com um roteador, SHALL declarar as rotas de cada funcionalidade dentro da própria pasta em `src/features/` (o roteador da aplicação em `src/app/` apenas as agrega), e SHALL exibir uma página de "não encontrado" em pt-BR para caminho desconhecido.
 
 #### Scenario: Caminho desconhecido
 - **WHEN** o usuário abre um caminho que não existe
