@@ -16,8 +16,11 @@ def gerar_pdf(paginas: int = 1) -> bytes:
     return saida.getvalue()
 
 
-def _montar_pdf(paginas: list[bytes]) -> bytes:
-    """Monta um PDF mínimo com fonte e uma imagem disponíveis. Cada item é o conteúdo da página."""
+def _montar_pdf(paginas: list[bytes], lado_px: int = 8) -> bytes:
+    """Monta um PDF mínimo com fonte e uma imagem (cinza, `lado_px` de lado) disponíveis.
+
+    Cada item de `paginas` é o conteúdo de uma página.
+    """
     objetos: list[bytes] = []
 
     def novo(corpo: bytes) -> int:
@@ -29,9 +32,13 @@ def _montar_pdf(paginas: list[bytes]) -> bytes:
     fonte = novo(
         b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"
     )
+    pixels = bytes((i * 7) % 256 for i in range(lado_px * lado_px))
     imagem = novo(
-        b"<< /Type /XObject /Subtype /Image /Width 8 /Height 8 /ColorSpace /DeviceGray"
-        b" /BitsPerComponent 8 /Length 64 >>\nstream\n" + bytes(range(0, 256, 4)) + b"\nendstream"
+        b"<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray"
+        b" /BitsPerComponent 8 /Length %d >>\nstream\n"
+        % (lado_px, lado_px, len(pixels))
+        + pixels
+        + b"\nendstream"
     )
     filhas: list[int] = []
     for conteudo in paginas:
@@ -79,3 +86,14 @@ def gerar_pdf_escaneado(paginas: int = 1) -> bytes:
     """Gera um PDF só com imagem (sem camada de texto), como um documento escaneado."""
     desenho = b"q 500 0 0 700 50 50 cm /Im1 Do Q"
     return _montar_pdf([desenho] * paginas)
+
+
+def gerar_pdf_com_imagens(
+    posicoes: list[tuple[float, float, float, float]], lado_px: int = 64
+) -> bytes:
+    """Gera uma página com uma imagem fictícia (cinza) em cada posição.
+
+    Cada posição é `(x, y, largura, altura)` em pontos, com a origem no canto inferior esquerdo.
+    """
+    desenho = b" ".join(b"q %g 0 0 %g %g %g cm /Im1 Do Q" % (w, h, x, y) for x, y, w, h in posicoes)
+    return _montar_pdf([desenho], lado_px=lado_px)
