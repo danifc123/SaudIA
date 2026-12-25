@@ -18,8 +18,11 @@ from app.modules.identity.services.ai_credential_service import (
 from app.modules.templates.models import Template
 from app.modules.templates.models.template import FAILED, IMPORTING, REVIEW
 from app.modules.templates.repositories.template_repository import TemplateRepository
+from app.modules.templates.schemas.structure import ImageBlock, TemplateStructure
 from app.modules.templates.services.extraction_prompt import build_request, parse_structure
+from app.modules.templates.services.image_linking import link_extracted_images
 from app.modules.templates.services.pdf import InvalidPdfError, render_pages
+from app.modules.templates.services.pdf_images import extract_images
 from app.modules.templates.services.template_service import IMPORT_JOB
 from app.shared.ai.errors import AIError, AIInvalidResponseError
 from app.shared.crypto import DecryptionError, decrypt_bytes
@@ -29,6 +32,7 @@ from app.shared.jobs.registry import JobHandler, JobRegistry
 
 logger = logging.getLogger("saudia.templates")
 
+IMAGE_EXTRACTION_FAILED = "image_extraction_failed"
 PDF_UNREADABLE = "pdf_unreadable"
 CREDENTIAL_MISSING = "credential_missing"
 
@@ -100,7 +104,8 @@ def _extract(
     try:
         if template.original_encrypted is None:
             raise _ImportFailedError(PDF_UNREADABLE)
-        images = render_pages(decrypt_bytes(template.original_encrypted, key))
+        original = decrypt_bytes(template.original_encrypted, key)
+        images = render_pages(original)
     except (InvalidPdfError, DecryptionError):
         raise _ImportFailedError(PDF_UNREADABLE) from None
     credentials = AICredentialService(
@@ -116,6 +121,32 @@ def _extract(
         structure = parse_structure(response.text)
     except AIInvalidResponseError as erro:  # a IA pode acertar na próxima tentativa
         raise _ImportFailedError(erro.code, retryable=True) from None
+    _attach_images(session, template, structure, original, key)
     template.content = structure.model_dump(mode="json")
     template.status = REVIEW
     template.error_code = None
+
+
+def _attach_images(
+    session: Session, template: Template, structure: TemplateStructure, original: bytes, key: str
+) -> None:
+    """Extrai as imagens do PDF original e as liga à estrutura.
+
+    A falha aqui nunca derruba a importação: o savepoint desfaz o que foi gravado e só o código
+    `image_extraction_failed` é registrado (sem texto do erro, que poderia citar conteúdo).
+    """
+    try:
+        with session.begin_nested():
+            images = extract_images(original)
+            link_extracted_images(session, template.owner_id, template.id, structure, images, key)
+    except Exception as erro:  # noqa: BLE001 - isolamento deliberado da etapa opcional
+        for block in structure.walk_blocks():
+            if isinstance(block, ImageBlock):
+                block.asset_id = None
+        logger.info(
+            "event=template_import template=%s status=%s code=%s error_type=%s",
+            template.id,
+            REVIEW,
+            IMAGE_EXTRACTION_FAILED,
+            type(erro).__name__,  # só a classe: a mensagem poderia citar conteúdo do PDF
+        )

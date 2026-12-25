@@ -17,13 +17,15 @@ from sqlalchemy.orm import Session
 from app.modules.identity.services.ai_credential_service import AICredentialService
 from app.modules.templates.models import Template
 from app.modules.templates.models.template import CONFIRMED, IMPORTING, NAME_MAX_LENGTH, REVIEW
+from app.modules.templates.repositories.template_asset_repository import TemplateAssetRepository
 from app.modules.templates.repositories.template_repository import TemplateRepository
-from app.modules.templates.schemas.structure import TemplateStructure
+from app.modules.templates.schemas.structure import ImageBlock, TemplateStructure
 from app.modules.templates.services.pdf import inspect_pdf
 from app.shared.crypto import decrypt_bytes, encrypt_bytes
 from app.shared.jobs.service import JobService
 
 IMPORT_JOB = "template.import"
+ASSET_NOT_FOUND_MESSAGE = "Estrutura inválida: imagem do modelo não encontrada"
 
 logger = logging.getLogger("saudia.templates")
 
@@ -87,6 +89,7 @@ class TemplateService:
         self._credentials = credentials
         self._now = now
         self._templates = TemplateRepository(session)
+        self._assets = TemplateAssetRepository(session)
         self._jobs = JobService(session, owner_id, now)
 
     # region Consultas
@@ -175,6 +178,8 @@ class TemplateService:
         template.status = IMPORTING
         template.error_code = None
         template.confirmed_at = None
+        self._assets.delete_extracted(self._owner_id, template.id)  # as enviadas permanecem
+        self._drop_dangling_assets(template)
         self._enqueue_import(template)
         self._session.commit()
         logger.info("event=template_reimport template=%s status=%s", template.id, template.status)
@@ -200,6 +205,8 @@ class TemplateService:
         if template.status not in (REVIEW, CONFIRMED):
             raise InvalidStateError
         structure = self._validate(content) if content is not None else None
+        if structure is not None:
+            self._check_assets(template.id, structure)
         if name is not None:
             self._templates.update_name(template, normalize_name(name))
         if structure is not None:
@@ -243,6 +250,27 @@ class TemplateService:
         job = self._jobs.enqueue(IMPORT_JOB, {"template_id": str(template.id)}, max_attempts=3)
         template.import_job_id = job.id
         self._templates.save(template)
+
+    def _drop_dangling_assets(self, template: Template) -> None:
+        """Tira da estrutura a ligação com imagens que não existem mais (as extraídas apagadas)."""
+        if template.content is None:
+            return
+        structure = self._validate(template.content)
+        existing = self._assets.ids_of_template(self._owner_id, template.id)
+        for block in structure.walk_blocks():
+            if isinstance(block, ImageBlock) and block.asset_id not in (None, *existing):
+                block.asset_id = None
+        template.content = structure.model_dump(mode="json")
+
+    def _check_assets(self, template_id: uuid.UUID, structure: TemplateStructure) -> None:
+        """Exige que toda imagem citada seja do modelo; o erro é o mesmo para qualquer outro caso.
+
+        Levanta InvalidTemplateError sem distinguir imagem inexistente, de outro modelo ou de
+        outro dono.
+        """
+        wanted = set(structure.asset_ids())
+        if wanted and not wanted <= self._assets.ids_of_template(self._owner_id, template_id):
+            raise InvalidTemplateError(ASSET_NOT_FOUND_MESSAGE)
 
     @staticmethod
     def _validate(content: dict[str, Any]) -> TemplateStructure:

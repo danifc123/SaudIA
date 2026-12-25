@@ -232,16 +232,18 @@ def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_tarefas() -> None
 
 def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_modelos() -> None:
     # Arrange
+    from app.modules.templates.routers.template_assets import get_template_asset_service
     from app.modules.templates.routers.templates import get_template_service
 
     app = create_app()
+    aceitos = {get_template_service, get_template_asset_service}
 
     # Act
     sem_contexto = [
         rota.path
         for rota in _rotas(app)
         if rota.path.startswith("/api/v1/templates")
-        and get_template_service not in _dependencias(rota.dependant)
+        and not aceitos & set(_dependencias(rota.dependant))
     ]
 
     # Assert
