@@ -1,0 +1,22 @@
+import type { RouteObject } from 'react-router'
+
+import { authRoutes } from '../features/auth/routes'
+import { AuthenticatedLayout } from './authenticated-layout'
+import { HomePage } from './home-page'
+import { NotFoundPage } from './not-found-page'
+import { RequireSession } from './require-session'
+import { RouteError } from './route-error'
+
+/**
+ * Mapa de rotas: agrega as rotas de cada funcionalidade. Públicas: as de acesso (/entrar) e "*". Autenticadas: dentro de RequireSession, com a casca.
+ * Rotas por papel entram como filhas de <RequireRole roles={[...]} /> dentro da casca (a ordem importa: "*" por último).
+ */
+export const appRoutes: RouteObject[] = [
+  ...authRoutes,
+  {
+    element: <RequireSession />,
+    errorElement: <RouteError />,
+    children: [{ element: <AuthenticatedLayout />, children: [{ path: '/', element: <HomePage /> }] }],
+  },
+  { path: '*', element: <NotFoundPage /> },
+]
