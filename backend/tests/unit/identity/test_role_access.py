@@ -293,3 +293,21 @@ def test_deveria_ligar_o_profissional_ao_banco_em_toda_rota_de_laudos() -> None:
     # Assert
     assert any(r.path.startswith("/api/v1/reports") for r in _rotas(app))
     assert sem_contexto == []
+
+
+def test_deveria_cobrir_a_rota_de_exportacao_na_varredura_de_laudos() -> None:
+    # Arrange
+    from app.modules.reports.routers.reports import get_report_service
+
+    app = create_app()
+
+    # Act
+    exportacao = [
+        rota
+        for rota in _rotas(app)
+        if rota.path == "/api/v1/reports/{report_id}/export" and "GET" in rota.methods
+    ]
+
+    # Assert
+    assert len(exportacao) == 1
+    assert get_report_service in _dependencias(exportacao[0].dependant)

@@ -1,19 +1,12 @@
 """Rotas REST de laudos: /api/v1/reports. Exclusivas do profissional dono."""
 
 import uuid
-from collections.abc import Callable
-from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
-from sqlalchemy.orm import Session
 
-from app.config import Settings
-from app.dependencies import get_clock, get_session, get_settings
-from app.modules.identity.services.ai_credential_service import AICredentialService
-from app.modules.identity.services.authorization import CurrentProfessional
-from app.modules.integrations.services.drive_file_service import DriveFileService
-from app.modules.patients.services.patient_service import PatientNotFoundError, PatientService
+from app.modules.patients.services.patient_service import PatientNotFoundError
+from app.modules.reports.dependencies import get_report_service
 from app.modules.reports.schemas.reports import (
     ReportAccepted,
     ReportCreateRequest,
@@ -32,39 +25,12 @@ from app.modules.reports.services.report_service import (
     ReportNotFoundError,
     ReportService,
 )
-from app.modules.templates.services.asset_service import TemplateAssetService
 from app.modules.templates.services.template_service import (
     InvalidStateError,
     TemplateNotFoundError,
-    TemplateService,
 )
-from app.shared.rls import bind_current_user
 
 router = APIRouter(prefix="/api/v1/reports", tags=["reports"])
-
-
-def get_report_service(
-    user: CurrentProfessional,
-    session: Annotated[Session, Depends(get_session)],
-    settings: Annotated[Settings, Depends(get_settings)],
-    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
-) -> ReportService:
-    """Liga o profissional logado ao banco (RLS) e monta o service da requisição."""
-    bind_current_user(session, user.id)
-    key = settings.encryption_key
-    credentials = AICredentialService.from_settings(session, user.id, settings)
-    patients = PatientService(session, user.id, clock)
-    return ReportService(
-        session,
-        user.id,
-        key,
-        TemplateService(session, user.id, key, credentials, clock),
-        TemplateAssetService(session, user.id, key),
-        patients,
-        DriveFileService(session, user.id, patients),
-        credentials,
-        clock,
-    )
 
 
 ServiceDep = Annotated[ReportService, Depends(get_report_service)]
