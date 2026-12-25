@@ -355,3 +355,92 @@ def test_deveria_reverter_a_migracao_0007_sem_deixar_a_tabela_de_laudos(
     # Assert
     assert "reports" not in set(inspect(engine).get_table_names())
     command.upgrade(config, "head")
+
+
+def _rls_politicas_checks_indices_e_chaves(
+    engine: Engine, tabela: str
+) -> tuple[tuple[bool, bool], list[str], list[str], dict[str, tuple[str, ...]], dict[str, str]]:
+    with engine.connect() as conexao:
+        rls = conexao.execute(
+            text(
+                "SELECT relrowsecurity, relforcerowsecurity FROM pg_class"
+                f" WHERE relname = '{tabela}'"
+            )
+        ).one()
+        politicas: list[str] = list(
+            conexao.execute(
+                text(f"SELECT policyname FROM pg_policies WHERE tablename = '{tabela}'")
+            ).scalars()
+        )
+        checks: list[str] = list(
+            conexao.execute(
+                text(
+                    "SELECT pg_get_constraintdef(oid) FROM pg_constraint"
+                    f" WHERE conrelid = '{tabela}'::regclass AND contype = 'c'"
+                )
+            ).scalars()
+        )
+    inspetor = inspect(engine)
+    indices = {i["name"]: tuple(i["column_names"]) for i in inspetor.get_indexes(tabela)}
+    chaves = {
+        fk["referred_table"]: fk["options"].get("ondelete")
+        for fk in inspetor.get_foreign_keys(tabela)
+    }
+    return (bool(rls[0]), bool(rls[1])), politicas, checks, indices, chaves
+
+
+def test_deveria_criar_a_tabela_de_imagens_do_modelo_com_rls_forcada_checks_e_chaves_na_0008(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    rls, politicas, checks, indices, chaves = _rls_politicas_checks_indices_e_chaves(
+        engine, "template_assets"
+    )
+
+    # Assert
+    assert rls == (True, True)
+    assert politicas == ["template_assets_owner_isolation"]
+    assert indices["ix_template_assets_template"] == ("template_id",)
+    assert chaves == {"users": "CASCADE", "templates": "CASCADE"}
+    assert any("logo" in c and "image" in c for c in checks)
+    assert any("image/png" in c and "image/jpeg" in c for c in checks)
+    assert any("uploaded" in c and "extracted" in c for c in checks)
+
+
+def test_deveria_criar_a_tabela_de_imagens_do_laudo_com_rls_forcada_e_unicidade_na_0008(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    rls, politicas, checks, _indices, chaves = _rls_politicas_checks_indices_e_chaves(
+        engine, "report_assets"
+    )
+    unicas = [
+        tuple(u["column_names"]) for u in inspect(engine).get_unique_constraints("report_assets")
+    ]
+
+    # Assert
+    assert rls == (True, True)
+    assert politicas == ["report_assets_owner_isolation"]
+    assert chaves == {"users": "CASCADE", "reports": "CASCADE"}
+    assert ("report_id", "asset_id") in unicas
+    assert any("image/png" in c and "image/jpeg" in c for c in checks)
+
+
+def test_deveria_reverter_a_migracao_0008_sem_deixar_as_tabelas_de_imagens(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Arrange
+    config = _migrar_do_zero(engine, monkeypatch)
+
+    # Act
+    command.downgrade(config, "0007")
+
+    # Assert
+    assert not {"template_assets", "report_assets"} & set(inspect(engine).get_table_names())
+    command.upgrade(config, "head")
