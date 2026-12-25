@@ -41,7 +41,7 @@ O sistema SHALL permitir editar os valores dos campos **variáveis** de um laudo
 - **THEN** a resposta é 409
 
 ### Requirement: Aprovação explícita
-O sistema SHALL permitir aprovar somente um laudo em rascunho, registrando a data da aprovação, e SHALL tratar o estado "aprovado" como a única condição para a emissão do laudo (a exportação é uma fase seguinte). A IA SHALL NOT aprovar nem alterar o estado de um laudo.
+O sistema SHALL permitir aprovar somente um laudo em rascunho, registrando a data da aprovação, e SHALL tratar o estado "aprovado" como a única condição para a exportação do laudo em PDF ou Word. A IA SHALL NOT aprovar nem alterar o estado de um laudo.
 
 #### Scenario: Aprovar
 - **GIVEN** um laudo em rascunho
