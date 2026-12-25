@@ -19,7 +19,9 @@ dependencies = [
     "pyjwt>=2.9,<3",
     "pyotp>=2.9,<3",
     "pypdfium2>=4.30,<6",
+    "python-docx>=1,<2",
     "python-multipart>=0.0.20,<1",
+    "reportlab>=4,<5",
     "sqlalchemy>=2.0,<3",
     "uvicorn[standard]>=0.32,<1",
 ]
@@ -33,6 +35,9 @@ dev = [
 
 [tool.setuptools.packages.find]
 include = ["app*"]
+
+[tool.setuptools.package-data]
+app = ["assets/fonts/*"]  # fontes livres embutidas no PDF do laudo
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -56,5 +61,5 @@ explicit_package_bases = true
 files = ["app", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["pypdfium2", "pypdfium2.*"]
-ignore_missing_imports = true  # a biblioteca não publica tipos
+module = ["pypdfium2", "pypdfium2.*", "reportlab", "reportlab.*"]
+ignore_missing_imports = true  # as bibliotecas não publicam tipos
