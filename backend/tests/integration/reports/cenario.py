@@ -15,6 +15,7 @@ from app.modules.patients.services.patient_service import PatientService
 from app.modules.reports.services.report_content import load_content, store_content
 from app.modules.reports.services.report_service import ReportService
 from app.modules.templates.models import Template
+from app.modules.templates.services.asset_service import TemplateAssetService
 from app.modules.templates.services.template_service import TemplateService
 from app.shared.rls import bind_current_user
 from tests.support.clock import RelogioFalso
@@ -58,8 +59,17 @@ class Cenario:
         self.pacientes = PatientService(sessao, dono)
         self.arquivos = DriveFileService(sessao, dono, self.pacientes)
         self.modelos = TemplateService(sessao, dono, CHAVE, credenciais, relogio)
+        self.imagens = TemplateAssetService(sessao, dono, CHAVE)
         self.servico = ReportService(
-            sessao, dono, CHAVE, self.modelos, self.pacientes, self.arquivos, credenciais, relogio
+            sessao,
+            dono,
+            CHAVE,
+            self.modelos,
+            self.imagens,
+            self.pacientes,
+            self.arquivos,
+            credenciais,
+            relogio,
         )
         numero, nascimento = ("0123", date(2015, 3, 9)) if com_numero else (None, None)
         self.paciente = self.pacientes.create("Maria Exemplo Silva", numero, nascimento)

@@ -22,6 +22,7 @@ from app.modules.integrations.services.google_drive_client import DrivePdf
 from app.modules.patients.services.patient_service import PatientService
 from app.modules.reports.services.report_service import ReportService
 from app.modules.templates.models import Template
+from app.modules.templates.services.asset_service import TemplateAssetService
 from app.modules.templates.services.template_service import TemplateService
 from app.shared.rls import bind_current_user
 
@@ -62,6 +63,7 @@ def _montar(sessao: Session, dono: uuid.UUID) -> ReportService:
         dono,
         CHAVE,
         TemplateService(sessao, dono, CHAVE, credenciais),
+        TemplateAssetService(sessao, dono, CHAVE),
         pacientes,
         DriveFileService(sessao, dono, pacientes),
         credenciais,

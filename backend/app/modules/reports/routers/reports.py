@@ -32,6 +32,7 @@ from app.modules.reports.services.report_service import (
     ReportNotFoundError,
     ReportService,
 )
+from app.modules.templates.services.asset_service import TemplateAssetService
 from app.modules.templates.services.template_service import (
     InvalidStateError,
     TemplateNotFoundError,
@@ -58,6 +59,7 @@ def get_report_service(
         user.id,
         key,
         TemplateService(session, user.id, key, credentials, clock),
+        TemplateAssetService(session, user.id, key),
         patients,
         DriveFileService(session, user.id, patients),
         credentials,

@@ -18,14 +18,17 @@ from app.modules.integrations.services.drive_file_service import (
     DriveFileService,
 )
 from app.modules.patients.services.patient_service import PatientService
-from app.modules.reports.models import Report
+from app.modules.reports.models import Report, ReportAsset
 from app.modules.reports.models.report import APPROVED, DRAFT, FAILED, GENERATING
+from app.modules.reports.repositories.report_asset_repository import ReportAssetRepository
 from app.modules.reports.repositories.report_repository import ReportRepository
 from app.modules.reports.schemas.content import ReportContent, ReportFile
 from app.modules.reports.schemas.reports import MAX_FILES
 from app.modules.reports.services.field_filling import InvalidValueError, check_value
 from app.modules.reports.services.report_content import load_content, store_content
+from app.modules.templates.services.asset_service import TemplateAssetService
 from app.modules.templates.services.template_service import TemplateService
+from app.shared.crypto import encrypt_bytes
 from app.shared.jobs.service import JobService
 
 GENERATE_JOB = "report.generate"
@@ -71,6 +74,7 @@ class ReportService:
         owner_id: uuid.UUID,
         encryption_key: str,
         templates: TemplateService,
+        template_assets: TemplateAssetService,
         patients: PatientService,
         drive_files: DriveFileService,
         credentials: AICredentialService,
@@ -80,11 +84,13 @@ class ReportService:
         self._owner_id = owner_id
         self._key = encryption_key
         self._templates = templates
+        self._template_assets = template_assets
         self._patients = patients
         self._drive_files = drive_files
         self._credentials = credentials
         self._now = now
         self._reports = ReportRepository(session)
+        self._report_assets = ReportAssetRepository(session)
         self._jobs = JobService(session, owner_id, now)
 
     # region Criação
@@ -126,10 +132,36 @@ class ReportService:
         )
         store_content(report, content, self._key)
         self._reports.add(report)
+        copied = self._copy_template_images(report, template_id, template.structure.asset_ids())
         self._enqueue(report)
         self._session.commit()
         logger.info("event=report_created report=%s status=%s code=-", report.id, report.status)
+        logger.info("event=report_assets_copied report=%s count=%d", report.id, copied)
         return report
+
+    def _copy_template_images(
+        self, report: Report, template_id: uuid.UUID, asset_ids: Sequence[uuid.UUID]
+    ) -> int:
+        """Copia, cifradas, as imagens que a estrutura usa para o laudo. Retorna a quantidade.
+
+        Regra de negócio: o laudo fica autossuficiente; excluir ou reimportar o modelo depois
+        não tira a imagem de um laudo já criado. Roda na transação da criação.
+        """
+        contents = self._template_assets.contents_for(template_id, asset_ids)
+        for content in contents:
+            self._report_assets.add(
+                ReportAsset(
+                    owner_id=self._owner_id,
+                    report_id=report.id,
+                    asset_id=content.id,
+                    role=content.role,
+                    mime=content.mime,
+                    width_px=content.width_px,
+                    height_px=content.height_px,
+                    content_encrypted=encrypt_bytes(content.data, self._key),
+                )
+            )
+        return len(contents)
 
     # endregion
 
