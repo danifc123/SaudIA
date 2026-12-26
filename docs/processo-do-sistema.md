@@ -11,7 +11,7 @@ Documento de apoio que **anota o processo** do SaudIA antes de desenhá-lo. Os d
 
 > **Fonte única das regras:** [`AGENTS.md`](../AGENTS.md). Este documento só reorganiza o que ele já define. Quando o `AGENTS.md` não define algo (por exemplo, em qual módulo cada etapa mora), o ponto aparece marcado como **a definir**.
 >
-> **Status:** o SaudIA está na Fase 0 (fundação, implementada e em verificação), sem nenhuma funcionalidade de negócio. Tudo abaixo é **alvo de projeto**.
+> **Status:** o SaudIA está em desenvolvimento. O backend já implementa as etapas 1 a 5 do fluxo (contas, importação do modelo, revisão do template, conexão com o Drive), o índice de arquivos com associação manual ao paciente (parte da etapa 6) e o isolamento por RLS; o restante (confirmação dos arquivos antes de gerar, pseudonimização, geração, editor e exportação) **ainda não existe**. O fluxo abaixo é o **alvo de projeto**. Estado real: [README](../README.md) e [arquitetura](arquitetura.md).
 
 ## 1. Atores
 
