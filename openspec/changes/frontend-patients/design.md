@@ -31,7 +31,7 @@ Motivação e escopo em `proposal.md`; requisitos nos specs. Estado atual releva
 
 **4. Busca com atraso, fora da URL.** Um hook `useDebouncedValue` (300 ms) alimenta a chave da consulta; o texto fica em `useState` na tela. Fora da URL para não entrar em histórico, `Referer` nem logs de proxy; o preço é perder link compartilhável da busca (aceitável: os dados são pessoais). Trocar busca ou visão reinicia `page` em 1.
 
-**5. Rotas e acesso.** `features/patients/routes.tsx` exporta `patientRoutes` (`/pacientes`, `/pacientes/novo`, `/pacientes/:id`) envolvidas por `RequireRole role="profissional"`; `app/routes.tsx` as agrega, como já faz com `authRoutes`. O item de menu vem de uma lista de itens por papel em `authenticated-layout.tsx` (`Sidebar groups`), filtrada por `useRole()`. A UI só decide o que exibir; a segurança continua no backend.
+**5. Rotas e acesso.** `features/patients/routes.tsx` exporta `patientRoutes` (`/pacientes`, `/pacientes/novo`, `/pacientes/:id`); `app/routes.tsx` as agrega, como já faz com `authRoutes`, sob `<RequireRole roles={['profissional']} />` (a guarda é da casca, então a feature não importa de `app/`). O item de menu vem de uma lista de itens por papel em `app/navigation.ts`, filtrada por `useRole()` em `authenticated-layout.tsx` (`Sidebar groups`). A UI só decide o que exibir; a segurança continua no backend.
 
 **6. Formulário único para cadastro e edição.** `PatientForm` (composição do SaudIA com `Form/Field/Input/Button` da lib) recebe valores iniciais e um `onSubmit`. Valida o nome em branco e a data futura antes de enviar; mapeia `ApiError` 409 → mensagem sobre número de identificação e 422 → motivo no formulário, sem apagar o digitado. `ApiError.detail` do backend não contém dado de paciente (mensagens fixas), então pode ser exibido.
 
@@ -39,7 +39,7 @@ Motivação e escopo em `proposal.md`; requisitos nos specs. Estado atual releva
 
 **8. `Pagination` na lib.** Props: `page`, `onPageChange`, `hasNext` (e opcional `pageCount` quando houver total), rótulos pt-BR configuráveis; `nav` rotulada com `aria-current` na página atual. Criado com TDD na `libPersonal`, `npm run build` antes do commit, tag `v0.8.0`. O SaudIA só atualiza a versão fixada depois da tag.
 
-**9. `Cache-Control: no-store` no backend.** Aplicado no router de pacientes por dependência de resposta (`Response.headers`) ou `middleware` restrito ao prefixo, escolhendo o que cobrir também as respostas de erro com menos código; mesmo padrão já usado em `templates` e `reports`. Teste de integração por rota.
+**9. `Cache-Control: no-store` no backend.** Middleware restrito ao prefixo `/api/v1/patients` (`app/no_store.py`), porque um cabeçalho posto na rota não alcança as respostas de erro (`HTTPException`, 401 do JWT). Testes de integração cobrem listagem, criação, consulta, 404, 409 e 401, e que `/health` não muda.
 
 **10. Privacidade na camada de UI.** Toasts usam textos fixos por ação. O título da aba não muda por paciente. Nenhum `console.*` na feature. Testes usam só nomes fictícios e verificam `localStorage`/`sessionStorage` vazios e URL sem a busca.
 
