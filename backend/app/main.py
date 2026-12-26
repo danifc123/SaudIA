@@ -35,7 +35,7 @@ def create_app() -> FastAPI:
     """Cria a aplicação FastAPI com rotas e middlewares. Retorna a instância configurada."""
     app = FastAPI(title="SaudIA", lifespan=lifespan)
     register_access_log(app)
-    register_no_store(app, ("/api/v1/patients",))
+    register_no_store(app, ("/api/v1/ai-credential", "/api/v1/patients", "/api/v1/templates"))
     configure_security_logger()
     app.include_router(ai_credentials_router)
     app.include_router(auth_router)
