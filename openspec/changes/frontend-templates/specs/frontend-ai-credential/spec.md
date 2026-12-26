@@ -20,7 +20,7 @@ O sistema SHALL oferecer em `/configuracoes/ia` um formulário com provedor, mod
 
 #### Scenario: Erro de validação do servidor
 - **WHEN** a API responde 422 com um motivo
-- **THEN** o motivo aparece no formulário e provedor, modelo e endereço continuam preenchidos
+- **THEN** o motivo aparece no formulário e provedor, modelo, endereço e chave continuam preenchidos
 
 ### Requirement: Chave de API nunca exibida
 O sistema MUST NOT exibir, guardar em estado depois do envio, colocar em URL, aviso, console, `localStorage` ou `sessionStorage` a chave de API, SHALL mostrar apenas a versão mascarada devolvida pela API, e SHALL limpar o campo da chave depois de salvar.

@@ -66,6 +66,11 @@ O sistema SHALL atualizar o estado do modelo automaticamente enquanto ele estive
 - **WHEN** a tela é exibida
 - **THEN** ela mostra a mensagem fixa do código e as ações reimportar ou enviar de novo
 
+#### Scenario: Importação demorada
+- **GIVEN** um modelo "importando" há mais de 5 minutos
+- **WHEN** o tempo limite do acompanhamento automático passa
+- **THEN** a tela para de consultar, avisa que a importação está demorando mais que o normal e oferece continuar acompanhando ou voltar à lista
+
 #### Scenario: Reimportar
 - **GIVEN** um modelo com o PDF original guardado
 - **WHEN** o profissional escolhe reimportar
@@ -74,6 +79,11 @@ O sistema SHALL atualizar o estado do modelo automaticamente enquanto ele estive
 #### Scenario: Original apagado
 - **WHEN** a API recusa a reimportação porque o original não existe mais
 - **THEN** a tela orienta a enviar o modelo de novo
+
+#### Scenario: Reimportação recusada por falta do original
+- **GIVEN** uma lista que ainda oferece reimportar um modelo cujo original já foi apagado
+- **WHEN** a API responde 409 à reimportação
+- **THEN** o aviso orienta a enviar o modelo de novo e a lista é atualizada sem a ação de reimportar
 
 ### Requirement: Revisão dos campos fixos e variáveis
 O sistema SHALL listar os campos do modelo em revisão ou confirmado com rótulo, tipo e se é fixo ou variável, SHALL permitir alternar cada campo entre fixo e variável, SHALL exigir o valor para campo fixo e a instrução para campo variável antes de salvar, e SHALL enviar a estrutura inteira ao salvar.
