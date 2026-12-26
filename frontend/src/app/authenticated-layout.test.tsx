@@ -12,8 +12,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-function renderLayout() {
-  setAccessToken(makeJwt({ sub: 'usuario-ficticio', role: 'profissional' }))
+function renderLayout(role: 'admin' | 'profissional' = 'profissional') {
+  setAccessToken(makeJwt({ sub: 'usuario-ficticio', role }))
   const router = createMemoryRouter(
     [
       { path: '/entrar', element: <p>Tela de entrada</p> },
@@ -25,15 +25,25 @@ function renderLayout() {
 }
 
 describe('Casca autenticada', () => {
-  it('deveria_mostrar_saudacao_neutra_menu_vazio_e_o_botao_sair_quando_o_usuario_esta_logado', () => {
+  it('deveria_mostrar_saudacao_neutra_menu_vazio_e_o_botao_sair_quando_o_usuario_logado_e_admin', () => {
     // Arrange / Act
-    renderLayout()
+    renderLayout('admin')
 
     // Assert
     expect(screen.getByText('Conteúdo da área')).toBeInTheDocument()
     expect(screen.getByText('Bem-vindo ao SaudIA')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Sair' })).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Menu principal' }).querySelectorAll('a, button')).toHaveLength(0)
+  })
+
+  it('deveria_mostrar_o_item_pacientes_no_menu_quando_o_usuario_logado_e_profissional', () => {
+    // Arrange / Act
+    renderLayout('profissional')
+
+    // Assert
+    const menu = screen.getByRole('navigation', { name: 'Menu principal' })
+    expect(menu.querySelectorAll('a, button')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Pacientes' })).toHaveAttribute('href', '/pacientes')
   })
 
   it('deveria_chamar_o_logout_descartar_o_token_e_voltar_ao_login_quando_o_usuario_sai', async () => {
