@@ -4,7 +4,7 @@ import { jsonResponse, mockFetch } from '../../test/http'
 import { makeJwt } from '../../test/jwt'
 import { clearSession, getAccessToken, setAccessToken } from '../session/session-store'
 import { ApiError } from './api-error'
-import { request } from './client'
+import { request, requestFile } from './client'
 
 const TOKEN_A = makeJwt({ sub: 'usuario-ficticio', role: 'profissional', jti: 'a' })
 const TOKEN_B = makeJwt({ sub: 'usuario-ficticio', role: 'profissional', jti: 'b' })
@@ -193,5 +193,70 @@ describe('Renovação da sessão', () => {
     // Assert
     expect(falha.status).toBe(401)
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('Envio de arquivo (multipart)', () => {
+  it('deveria_enviar_o_formdata_sem_content_type_manual_e_sem_serializar_quando_o_corpo_e_formdata', async () => {
+    // Arrange
+    setAccessToken(TOKEN_A)
+    const fetchMock = mockFetch(jsonResponse(202, { status: 'importing' }))
+    const corpo = new FormData()
+    corpo.append('name', 'Modelo Ficticio')
+
+    // Act
+    await request('POST', '/templates', { body: corpo })
+
+    // Assert
+    const { init, headers } = cabecalhosDaChamada(fetchMock, 0)
+    expect(init.body).toBe(corpo)
+    expect(headers.get('Content-Type')).toBeNull()
+    expect(headers.get('Authorization')).toBe(`Bearer ${TOKEN_A}`)
+  })
+
+  it('deveria_reenviar_o_mesmo_formdata_quando_a_renovacao_do_token_repete_a_requisicao', async () => {
+    // Arrange
+    setAccessToken(TOKEN_A)
+    const fetchMock = mockFetch(
+      jsonResponse(401, { detail: 'Token expirado' }),
+      jsonResponse(200, { access_token: TOKEN_B, token_type: 'bearer', expires_in: 900 }),
+      jsonResponse(202, { status: 'importing' }),
+    )
+    const corpo = new FormData()
+    corpo.append('name', 'Modelo Ficticio')
+
+    // Act
+    await request('POST', '/templates', { body: corpo })
+
+    // Assert
+    expect(cabecalhosDaChamada(fetchMock, 0).init.body).toBe(corpo)
+    expect(cabecalhosDaChamada(fetchMock, 2).init.body).toBe(corpo)
+  })
+})
+
+describe('Download de arquivo', () => {
+  it('deveria_devolver_o_blob_com_o_token_quando_a_resposta_e_um_arquivo', async () => {
+    // Arrange
+    setAccessToken(TOKEN_A)
+    const fetchMock = mockFetch(new Response('conteudo-ficticio', { status: 200 }))
+
+    // Act
+    const arquivo = await requestFile('/templates/id-1/original')
+
+    // Assert
+    expect(await arquivo.text()).toBe('conteudo-ficticio')
+    expect(cabecalhosDaChamada(fetchMock, 0).headers.get('Authorization')).toBe(`Bearer ${TOKEN_A}`)
+  })
+
+  it('deveria_lancar_api_error_quando_o_download_falha', async () => {
+    // Arrange
+    mockFetch(jsonResponse(404, { detail: 'Modelo não encontrado' }))
+
+    // Act
+    const falha = requestFile('/templates/id-1/original')
+
+    // Assert
+    await expect(falha).rejects.toMatchObject({ status: 404 })
+    await expect(falha).rejects.toBeInstanceOf(ApiError)
   })
 })
