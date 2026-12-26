@@ -26,8 +26,11 @@ function renderLayout(role: 'admin' | 'profissional' = 'profissional') {
 
 describe('Casca autenticada', () => {
   it('deveria_mostrar_saudacao_neutra_menu_vazio_e_o_botao_sair_quando_o_usuario_logado_e_admin', () => {
-    // Arrange / Act
-    renderLayout('admin')
+    // Arrange
+    const papel = 'admin'
+
+    // Act
+    renderLayout(papel)
 
     // Assert
     expect(screen.getByText('Conteúdo da área')).toBeInTheDocument()
@@ -36,14 +39,19 @@ describe('Casca autenticada', () => {
     expect(screen.getByRole('navigation', { name: 'Menu principal' }).querySelectorAll('a, button')).toHaveLength(0)
   })
 
-  it('deveria_mostrar_o_item_pacientes_no_menu_quando_o_usuario_logado_e_profissional', () => {
-    // Arrange / Act
-    renderLayout('profissional')
+  it('deveria_mostrar_os_itens_do_profissional_no_menu_quando_o_usuario_logado_e_profissional', () => {
+    // Arrange
+    const papel = 'profissional'
+
+    // Act
+    renderLayout(papel)
 
     // Assert
     const menu = screen.getByRole('navigation', { name: 'Menu principal' })
-    expect(menu.querySelectorAll('a, button')).toHaveLength(1)
+    expect(menu.querySelectorAll('a, button')).toHaveLength(3)
     expect(screen.getByRole('link', { name: 'Pacientes' })).toHaveAttribute('href', '/pacientes')
+    expect(screen.getByRole('link', { name: 'Modelos' })).toHaveAttribute('href', '/modelos')
+    expect(screen.getByRole('link', { name: 'Credencial de IA' })).toHaveAttribute('href', '/configuracoes/ia')
   })
 
   it('deveria_chamar_o_logout_descartar_o_token_e_voltar_ao_login_quando_o_usuario_sai', async () => {

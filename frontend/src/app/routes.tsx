@@ -1,7 +1,9 @@
 import type { RouteObject } from 'react-router'
 
+import { aiCredentialRoutes } from '../features/ai-credential/routes'
 import { authRoutes } from '../features/auth/routes'
 import { patientRoutes } from '../features/patients/routes'
+import { templateRoutes } from '../features/templates/routes'
 import { AuthenticatedLayout } from './authenticated-layout'
 import { HomePage } from './home-page'
 import { NotFoundPage } from './not-found-page'
@@ -23,7 +25,7 @@ export const appRoutes: RouteObject[] = [
         element: <AuthenticatedLayout />,
         children: [
           { path: '/', element: <HomePage /> },
-          { element: <RequireRole roles={['profissional']} />, children: patientRoutes },
+          { element: <RequireRole roles={['profissional']} />, children: [...patientRoutes, ...templateRoutes, ...aiCredentialRoutes] },
         ],
       },
     ],

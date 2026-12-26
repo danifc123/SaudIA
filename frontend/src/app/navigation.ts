@@ -11,6 +11,8 @@ export interface NavigationItem {
 /** Itens do menu lateral, por funcionalidade. */
 export const NAVIGATION_ITEMS: readonly NavigationItem[] = [
   { id: 'patients', label: 'Pacientes', path: '/pacientes', roles: ['profissional'] },
+  { id: 'templates', label: 'Modelos', path: '/modelos', roles: ['profissional'] },
+  { id: 'ai-credential', label: 'Credencial de IA', path: '/configuracoes/ia', roles: ['profissional'] },
 ]
 
 /** Itens que o papel informado pode ver; sem papel, nenhum. */
