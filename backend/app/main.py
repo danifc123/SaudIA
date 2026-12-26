@@ -19,6 +19,7 @@ from app.modules.reports.routers.report_export import router as report_export_ro
 from app.modules.reports.routers.reports import router as reports_router
 from app.modules.templates.routers.template_assets import router as template_assets_router
 from app.modules.templates.routers.templates import router as templates_router
+from app.no_store import register_no_store
 from app.shared.jobs.router import router as jobs_router
 from app.shared.security_log import configure_security_logger
 
@@ -34,6 +35,7 @@ def create_app() -> FastAPI:
     """Cria a aplicação FastAPI com rotas e middlewares. Retorna a instância configurada."""
     app = FastAPI(title="SaudIA", lifespan=lifespan)
     register_access_log(app)
+    register_no_store(app, ("/api/v1/patients",))
     configure_security_logger()
     app.include_router(ai_credentials_router)
     app.include_router(auth_router)
